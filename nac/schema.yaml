@@ -2013,6 +2013,7 @@ route_maps_entries:
   match_large_community_exact_match: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   match_tags: any(list(int(min=0, max=4294967295)), regex("^.*[\$\%]\{.*$"), required=False)
   match_interfaces: list(include('route_maps_entries_match_interfaces'), required=False, primary_key='interface_type,interface_id')
+  match_interface_null0: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   match_route_types: any(list(enum('internal', 'external', 'local', 'type-1', 'type-2', 'nssa-external', 'level-1', 'level-2', 'inter-area', 'intra-area', 'redistributed-direct')), regex("^.*[\$\%]\{.*$"), required=False)
   match_evpn_route_types: any(list(enum(1, 2, '2-mac-only', '2-mac-ip', 3, 4, 5, 6)), regex("^.*[\$\%]\{.*$"), required=False)
   set_community: str(required=False)
@@ -3171,6 +3172,7 @@ routing_ip_routes:
   next_hops: list(include('routing_ip_routes_next_hops'), required=False)
 
 routing_ip_routes_next_hops:
+  null0: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   interface_type: any(enum('ethernet', 'loopback', 'mgmt', 'port-channel', 'vlan', 'vni'), regex("^.*[\$\%]\{.*$"), required=False)
   interface_id: any(str(), int(min=0), required=False)
   address: any(ip(version=4, type='address'), regex("^.*[\$\%]\{.*$"), required=False)
@@ -3188,6 +3190,7 @@ routing_ipv6_routes:
   next_hops: list(include('routing_ipv6_routes_next_hops'), required=False)
 
 routing_ipv6_routes_next_hops:
+  null0: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   interface_type: any(enum('ethernet', 'loopback', 'mgmt', 'port-channel', 'vlan', 'vni'), regex("^.*[\$\%]\{.*$"), required=False)
   interface_id: any(str(), int(min=0), required=False)
   address: any(ip(version=6, type='address'), regex("^.*[\$\%]\{.*$"), required=False)
