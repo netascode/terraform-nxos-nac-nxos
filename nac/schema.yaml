@@ -13,6 +13,7 @@ nxos:
 
 global:
   variables: map(key=str(), required=False)
+  variable_schema: map(any(str(), map()), key=str(), required=False)
   configuration: include('device_configuration', required=False)
   templates: list(str(ref='template'), required=False)
 
@@ -85,6 +86,7 @@ device_groups:
   name: str()
   devices: list(str(), required=False)
   variables: map(key=str(), required=False)
+  variable_schema: map(any(str(), map()), key=str(), required=False)
   configuration: include('device_configuration', required=False)
   templates: list(str(ref='template'), required=False)
 
@@ -99,6 +101,8 @@ nxos_templates:
   stage: enum('pre', 'post', required=False)
   order: int(min=0, max=9, required=False)
   content: str(required=False)
+  variables: map(key=str(), required=False)
+  variable_schema: map(any(str(), map()), key=str(), required=False)
   configuration: include('device_configuration', required=False)
 
 nxos_cli_templates:
