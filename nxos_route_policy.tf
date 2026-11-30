@@ -206,7 +206,10 @@ resource "nxos_route_policy" "route_policy" {
 
       match_tags = length(try(entry.match_tags, [])) > 0 ? { for tag in try(entry.match_tags, []) : tag => {} } : null
 
-      match_interfaces = length(try(entry.match_interfaces, [])) > 0 ? { for intf in try(entry.match_interfaces, []) : "${local.intf_prefix_map[intf.interface_type]}${intf.interface_id}" => {} } : null
+      match_interfaces = length(try(entry.match_interfaces, [])) > 0 || try(entry.match_interface_null0, false) ? merge(
+        { for intf in try(entry.match_interfaces, []) : "${local.intf_prefix_map[intf.interface_type]}${intf.interface_id}" => {} },
+        try(entry.match_interface_null0, false) ? { "null0" = {} } : {},
+      ) : null
 
       match_route_types = length(concat(try(entry.match_route_types, []), try(entry.match_evpn_route_types, []))) > 0 ? merge(
         { for rt in try(entry.match_route_types, []) : local.rp_route_type_map[rt] => {} },

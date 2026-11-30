@@ -1,0 +1,2 @@
+- Add `null0` to static route next hops (`routing.ip_routes[].next_hops[]` and `routing.ipv6_routes[].next_hops[]`) to configure discard routes to Null0
+- Add `match_interface_null0` to route-map entries to match routes pointing to Null0
