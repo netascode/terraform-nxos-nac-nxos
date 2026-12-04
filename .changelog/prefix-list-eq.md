@@ -1,0 +1,1 @@
+- Add `eq` to IPv4 and IPv6 prefix-list entries (`ip_prefix_lists[].entries[].eq`, `ipv6_prefix_lists[].entries[].eq`)

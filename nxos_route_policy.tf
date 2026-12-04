@@ -80,10 +80,10 @@ resource "nxos_route_policy" "route_policy" {
 
     entries = length(try(pl.entries, [])) > 0 ? { for entry in try(pl.entries, []) : entry.seq => {
       action     = try(entry.action, null)
-      criteria   = try(entry.ge, null) != null || try(entry.le, null) != null ? "inexact" : "exact"
+      criteria   = try(entry.eq, null) != null || try(entry.ge, null) != null || try(entry.le, null) != null ? "inexact" : "exact"
       prefix     = try(entry.prefix, null)
-      from_range = try(entry.ge, null)
-      to_range   = try(entry.le, null)
+      from_range = try(entry.eq, null) != null ? entry.eq : try(entry.ge, null)
+      to_range   = try(entry.eq, null) != null ? entry.eq : try(entry.le, null)
       mask       = try(entry.mask, null)
     } } : null
   } } : null
@@ -93,10 +93,10 @@ resource "nxos_route_policy" "route_policy" {
 
     entries = length(try(pl.entries, [])) > 0 ? { for entry in try(pl.entries, []) : entry.seq => {
       action     = try(entry.action, null)
-      criteria   = try(entry.ge, null) != null || try(entry.le, null) != null ? "inexact" : "exact"
+      criteria   = try(entry.eq, null) != null || try(entry.ge, null) != null || try(entry.le, null) != null ? "inexact" : "exact"
       prefix     = try(entry.prefix, null)
-      from_range = try(entry.ge, null)
-      to_range   = try(entry.le, null)
+      from_range = try(entry.eq, null) != null ? entry.eq : try(entry.ge, null)
+      to_range   = try(entry.eq, null) != null ? entry.eq : try(entry.le, null)
       mask       = try(entry.mask, null)
     } } : null
   } } : null
