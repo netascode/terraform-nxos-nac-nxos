@@ -1,26 +1,22 @@
 locals {
-  # YAML strings
-  yaml_strings = concat(
+  # Files of the YAML inputs: data model files (*.yml, *.yaml) and file templates (*.tftpl)
+  yaml_input_files = concat(
     flatten([
       for dir in var.yaml_directories : [
-        for file in fileset(".", "${dir}/**/*.{yml,yaml}") : file(file)
+        for file in fileset(".", "${dir}/**/*.{yml,yaml,tftpl}") : file
       ]
     ]),
-    [for file in var.yaml_files : file(file)]
+    var.yaml_files
   )
+
+  # YAML strings
+  yaml_strings = [for file in local.yaml_input_files : file(file) if !endswith(file, ".tftpl")]
 
   # Defaults YAML (module defaults — user overrides merged inside function)
   defaults_yaml = file("${path.module}/defaults/defaults.yaml")
 
   # File templates (path -> content)
-  file_templates = merge(
-    merge([
-      for dir in var.template_directories : {
-        for f in fileset(".", "${dir}/**/*") : f => file(f)
-      }
-    ]...),
-    { for f in var.template_files : f => file(f) }
-  )
+  file_templates = { for file in distinct(local.yaml_input_files) : file => file(file) if endswith(file, ".tftpl") }
 
   # Render device configs
   rendered = provider::utils::render_device_configs(

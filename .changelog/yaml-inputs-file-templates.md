@@ -1,0 +1,1 @@
+- BREAKING CHANGE: Remove the `template_directories` and `template_files` variables: file templates (`*.tftpl`) are loaded from `yaml_directories` and `yaml_files` instead, alongside the data model files. Templates of type `file` must reference a file with the `.tftpl` extension

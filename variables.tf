@@ -1,23 +1,11 @@
 variable "yaml_directories" {
-  description = "List of paths to YAML directories."
+  description = "List of paths to YAML directories. Data model files (`*.yml`, `*.yaml`) are merged into the data model, file templates (`*.tftpl`) are made available to templates of type `file`."
   type        = list(string)
   default     = []
 }
 
 variable "yaml_files" {
-  description = "List of paths to YAML files."
-  type        = list(string)
-  default     = []
-}
-
-variable "template_directories" {
-  description = "List of paths to directories containing template files."
-  type        = list(string)
-  default     = []
-}
-
-variable "template_files" {
-  description = "List of paths to template files."
+  description = "List of paths to YAML files. Data model files are merged into the data model, file templates (`*.tftpl`) are made available to templates of type `file`."
   type        = list(string)
   default     = []
 }
