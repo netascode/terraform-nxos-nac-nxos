@@ -1308,6 +1308,7 @@ ip_prefix_lists_entries:
   action: any(enum('permit', 'deny'), regex("^.*[\$\%]\{.*$"), required=False)
   prefix: any(ip(version=4, type='network'), regex("^.*[\$\%]\{.*$"), required=False)
   mask: any(ip(version=4, type='address'), regex("^.*[\$\%]\{.*$"), required=False)
+  eq: any(int(min=0, max=32), regex("^.*[\$\%]\{.*$"), required=False)
   ge: any(int(min=0, max=32), regex("^.*[\$\%]\{.*$"), required=False)
   le: any(int(min=0, max=32), regex("^.*[\$\%]\{.*$"), required=False)
 
@@ -1321,6 +1322,7 @@ ipv6_prefix_lists_entries:
   action: any(enum('permit', 'deny'), regex("^.*[\$\%]\{.*$"), required=False)
   prefix: any(ip(version=6, type='network'), regex("^.*[\$\%]\{.*$"), required=False)
   mask: any(int(min=0, max=128), regex("^.*[\$\%]\{.*$"), required=False)
+  eq: any(int(min=0, max=128), regex("^.*[\$\%]\{.*$"), required=False)
   ge: any(int(min=0, max=128), regex("^.*[\$\%]\{.*$"), required=False)
   le: any(int(min=0, max=128), regex("^.*[\$\%]\{.*$"), required=False)
 
