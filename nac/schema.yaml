@@ -4749,7 +4749,7 @@ interfaces_spanning_tree:
   cost: any(int(min=0, max=200000000), regex("^.*[\$\%]\{.*$"), required=False)
   guard: any(enum('root', 'loop', 'none'), regex("^.*[\$\%]\{.*$"), required=False)
   link_type: any(enum('auto', 'point-to-point', 'shared'), regex("^.*[\$\%]\{.*$"), required=False)
-  port_type: any(enum('edge', 'network', 'normal'), regex("^.*[\$\%]\{.*$"), required=False)
+  port_type: any(enum('edge', 'edge-trunk', 'network', 'normal'), regex("^.*[\$\%]\{.*$"), required=False)
   port_priority: any(int(min=0, max=224), regex("^.*[\$\%]\{.*$"), required=False)
   mst_pre_standard: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   mst_simulate_pvst: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
