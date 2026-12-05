@@ -143,7 +143,7 @@ resource "nxos_physical_interface" "physical_interface" {
     dot1q_ethertype                    = try(int.dot1q_ethertype, null)
     duplex                             = try(int.duplex, null)
     itu_channel                        = try(int.itu_channel, null)
-    layer                              = try(int.channel_group, null) != null ? null : (!try(int.switchport.enabled, local.default_switchport_enabled[each.key]) ? "Layer3" : "Layer2")
+    layer                              = try(int.channel_group, null) != null ? (try(int.switchport.mode, null) != null ? "Layer2" : null) : (!try(int.switchport.enabled, local.default_switchport_enabled[each.key]) ? "Layer3" : "Layer2")
     link_active_jitter_management      = try(int.link_active_jitter_management, null) != null ? (try(int.link_active_jitter_management) ? "enable" : "disable") : null
     link_debounce_down                 = try(int.link_debounce_time, null)
     link_debounce_up                   = try(int.link_debounce_link_up, null)

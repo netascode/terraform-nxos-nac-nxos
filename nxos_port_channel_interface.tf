@@ -219,7 +219,7 @@ resource "nxos_port_channel_interface" "port_channel_interface" {
 # Terraform does when destroying an instance before updating the resources it depends on. The reset deletion policy
 # only deletes the membership, not the port-channel. Members join with force by default, so they take the settings of
 # their port-channel, which the module therefore does not copy to member interfaces (only an MTU or switchport mode
-# configured on the member itself is sent).
+# configured on the member itself is sent, the latter with Layer 2, as routed ports reject a switchport mode).
 resource "nxos_port_channel_interface" "member" {
   for_each        = local.port_channel_members
   device          = each.value.device
