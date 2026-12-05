@@ -333,6 +333,7 @@ resource "nxos_cli" "cli_0" {
     nxos_pim.pim,
     nxos_platform.platform,
     nxos_port_channel_interface.ethernet_segment,
+    nxos_port_channel_interface.member,
     nxos_port_channel_interface.port_channel_interface,
     nxos_poe.poe,
     nxos_ptp.ptp,

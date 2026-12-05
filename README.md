@@ -138,6 +138,7 @@ No outputs.
 | [nxos_platform.platform](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/platform) | resource |
 | [nxos_poe.poe](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/poe) | resource |
 | [nxos_port_channel_interface.ethernet_segment](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/port_channel_interface) | resource |
+| [nxos_port_channel_interface.member](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/port_channel_interface) | resource |
 | [nxos_port_channel_interface.port_channel_interface](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/port_channel_interface) | resource |
 | [nxos_ptp.ptp](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/ptp) | resource |
 | [nxos_queuing_qos.queuing_qos](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/queuing_qos) | resource |

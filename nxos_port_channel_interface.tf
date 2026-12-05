@@ -95,13 +95,16 @@ locals {
     ]
   ])
 
-  port_channel_members_map = { for device in local.devices : device.name =>
-    { for int in try(local.device_config[device.name].interfaces.port_channels, []) : "po${int.id}" =>
-      { for eth in try(local.device_config[device.name].interfaces.ethernets, []) : "sys/intf/phys-[eth${eth.id}]" => {
-        force = try(eth.channel_group_force, null)
-      } if try(eth.channel_group, null) == int.id }
-    }
-  }
+  port_channel_members = { for m in flatten([
+    for device in local.devices : [
+      for eth in try(local.device_config[device.name].interfaces.ethernets, []) : {
+        device       = device.name
+        port_channel = "po${eth.channel_group}"
+        interface_dn = "sys/intf/phys-[eth${eth.id}]"
+        force        = try(eth.channel_group_force, true)
+      } if try(eth.channel_group, null) != null && contains([for pc in try(local.device_config[device.name].interfaces.port_channels, []) : pc.id], eth.channel_group)
+    ]
+  ]) : "${m.device}/${m.port_channel}/${m.interface_dn}" => m }
 }
 
 resource "nxos_port_channel_interface" "port_channel_interface" {
@@ -199,7 +202,6 @@ resource "nxos_port_channel_interface" "port_channel_interface" {
       inner_vlan_id      = try(mapping.inner_vlan, null) != null ? "vlan-${mapping.inner_vlan}" : "vlan-0"
       rx_only            = try(mapping.rx, null)
     } } : null
-    members = length(local.port_channel_members_map[each.key]["po${int.id}"]) > 0 ? local.port_channel_members_map[each.key]["po${int.id}"] : null
   } } : null
 
   depends_on = [
@@ -209,6 +211,32 @@ resource "nxos_port_channel_interface" "port_channel_interface" {
     nxos_nvo.evpn_multihoming,
     nxos_physical_interface.physical_interface,
     nxos_vrf.vrf,
+  ]
+}
+
+# Each member joins its port-channel in its own resource instance, as members need different orders: an interface joins
+# after its own settings were updated (NX-OS rejects most changes on members), and leaves before they are updated, which
+# Terraform does when destroying an instance before updating the resources it depends on. The reset deletion policy
+# only deletes the membership, not the port-channel. Members join with force by default, so they take the settings of
+# their port-channel, which the module therefore does not copy to member interfaces (only an MTU or switchport mode
+# configured on the member itself is sent).
+resource "nxos_port_channel_interface" "member" {
+  for_each        = local.port_channel_members
+  device          = each.value.device
+  deletion_policy = "reset"
+  port_channel_interfaces = {
+    (each.value.port_channel) = {
+      members = {
+        (each.value.interface_dn) = {
+          force = each.value.force
+        }
+      }
+    }
+  }
+
+  depends_on = [
+    nxos_physical_interface.physical_interface,
+    nxos_port_channel_interface.port_channel_interface,
   ]
 }
 
