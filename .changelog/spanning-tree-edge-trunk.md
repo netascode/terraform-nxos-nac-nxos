@@ -1,0 +1,1 @@
+- Add `edge-trunk` to `spanning_tree.port_type` of Ethernet and port-channel interfaces (`spanning-tree port type edge trunk`)
