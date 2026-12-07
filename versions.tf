@@ -8,7 +8,7 @@ terraform {
     }
     utils = {
       source  = "netascode/utils"
-      version = ">= 2.7.0, < 3.0.0"
+      version = ">= 2.8.0, < 3.0.0"
     }
     local = {
       source  = "hashicorp/local"
