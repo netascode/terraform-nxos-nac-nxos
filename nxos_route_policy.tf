@@ -160,7 +160,7 @@ resource "nxos_route_policy" "route_policy" {
 
       set_extended_community_route_target_items = length(try(entry.set_extcommunity_rt, [])) > 0 ? {
         for rt in try(entry.set_extcommunity_rt, []) :
-        "transitive;${can(regex("\\.", rt)) ? "route-target:ipv4-nn2:${rt}" : (tonumber(split(":", rt)[0]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as4-nn2:${rt}")}" => {}
+        "transitive;${can(regex("\\.", rt)) ? "route-target:ipv4-nn2:${rt}" : (tonumber(split(":", rt)[0]) <= 65535 ? (tonumber(split(":", rt)[1]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as2-nn4:${rt}") : "route-target:as4-nn2:${rt}")}" => {}
       } : null
 
       set_extended_community_additive     = anytrue([length(try(entry.set_extcommunity_4byteas_generic_transitives, [])) > 0, length(try(entry.set_extcommunity_4byteas_generic_non_transitives, [])) > 0, try(entry.set_extcommunity_4byteas_generic_additive, null) != null, try(entry.set_extcommunity_4byteas_generic_none, null) != null]) ? (try(entry.set_extcommunity_4byteas_generic_additive, false) ? "enabled" : "disabled") : null
@@ -301,8 +301,8 @@ resource "nxos_route_policy" "route_policy" {
       regex  = try(entry.regex, null)
 
       items = length(concat(try(entry.rts, []), try(entry.soos, []), try(entry["4byteas_generic_transitives"], []), try(entry["4byteas_generic_non_transitives"], []))) > 0 ? merge(
-        { for c in try(entry.rts, []) : "transitive;${can(regex("^[0-9]+:[0-9]+$", c)) ? (tonumber(split(":", c)[0]) <= 65535 ? "route-target:as2-nn2:${c}" : "route-target:as4-nn2:${c}") : (can(regex("^[0-9.]+:[0-9]+$", c)) ? "route-target:ipv4-nn2:${c}" : c)}" => { type = "rttarget" } },
-        { for c in try(entry.soos, []) : "transitive;${can(regex("^[0-9]+:[0-9]+$", c)) ? (tonumber(split(":", c)[0]) <= 65535 ? "soo:as2-nn2:${c}" : "soo:as4-nn2:${c}") : (can(regex("^[0-9.]+:[0-9]+$", c)) ? "soo:ipv4-nn2:${c}" : c)}" => { type = "soo" } },
+        { for c in try(entry.rts, []) : "transitive;${can(regex("^[0-9]+:[0-9]+$", c)) ? (tonumber(split(":", c)[0]) <= 65535 ? (tonumber(split(":", c)[1]) <= 65535 ? "route-target:as2-nn2:${c}" : "route-target:as2-nn4:${c}") : "route-target:as4-nn2:${c}") : (can(regex("^[0-9.]+:[0-9]+$", c)) ? "route-target:ipv4-nn2:${c}" : c)}" => { type = "rttarget" } },
+        { for c in try(entry.soos, []) : "transitive;${can(regex("^[0-9]+:[0-9]+$", c)) ? (tonumber(split(":", c)[0]) <= 65535 ? (tonumber(split(":", c)[1]) <= 65535 ? "soo:as2-nn2:${c}" : "soo:as2-nn4:${c}") : "soo:as4-nn2:${c}") : (can(regex("^[0-9.]+:[0-9]+$", c)) ? "soo:ipv4-nn2:${c}" : c)}" => { type = "soo" } },
         { for c in try(entry["4byteas_generic_transitives"], []) : "transitive;${can(regex("^[0-9]+:[0-9]+$", c)) ? (tonumber(split(":", c)[0]) <= 65535 ? "extended:as2-nn2:${c}" : "extended:as4-nn2:${c}") : c}" => { type = "generic" } },
         { for c in try(entry["4byteas_generic_non_transitives"], []) : "non-transitive;${can(regex("^[0-9]+:[0-9]+$", c)) ? (tonumber(split(":", c)[0]) <= 65535 ? "extended:as2-nn2:${c}" : "extended:as4-nn2:${c}") : c}" => { type = "generic" } },
       ) : null

@@ -1,0 +1,1 @@
+- Fix route distinguishers and route targets with a 2-byte ASN and a 4-byte number (for example `42000:4847481`), which NX-OS rejected with `nn2 value out of range`: VRF `route_distinguisher` and route targets, EVPN VNI `rd` and route targets, route-map `set_extcommunity_rt`, and extcommunity-list `rts` and `soos` now support this format

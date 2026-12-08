@@ -18,11 +18,12 @@ locals {
 
   vrfs_rd = [
     for vrf in local.vrfs : merge(vrf, {
-      rd_none = vrf.route_distinguisher == null ? true : false
-      rd_auto = vrf.route_distinguisher == "auto" ? true : false
-      rd_ipv4 = can(regex("\\.", vrf.route_distinguisher)) ? true : false
-      rd_as2  = !can(regex("\\.", vrf.route_distinguisher)) && can(regex(":", vrf.route_distinguisher)) ? (tonumber(split(":", vrf.route_distinguisher)[0]) <= 65535 ? true : false) : false
-      rd_as4  = !can(regex("\\.", vrf.route_distinguisher)) && can(regex(":", vrf.route_distinguisher)) ? (tonumber(split(":", vrf.route_distinguisher)[0]) >= 65536 ? true : false) : false
+      rd_none    = vrf.route_distinguisher == null ? true : false
+      rd_auto    = vrf.route_distinguisher == "auto" ? true : false
+      rd_ipv4    = can(regex("\\.", vrf.route_distinguisher)) ? true : false
+      rd_as2     = !can(regex("\\.", vrf.route_distinguisher)) && can(regex(":", vrf.route_distinguisher)) ? (tonumber(split(":", vrf.route_distinguisher)[0]) <= 65535 ? tonumber(split(":", vrf.route_distinguisher)[1]) <= 65535 : false) : false
+      rd_as2_nn4 = !can(regex("\\.", vrf.route_distinguisher)) && can(regex(":", vrf.route_distinguisher)) ? (tonumber(split(":", vrf.route_distinguisher)[0]) <= 65535 ? tonumber(split(":", vrf.route_distinguisher)[1]) > 65535 : false) : false
+      rd_as4     = !can(regex("\\.", vrf.route_distinguisher)) && can(regex(":", vrf.route_distinguisher)) ? (tonumber(split(":", vrf.route_distinguisher)[0]) >= 65536 ? true : false) : false
     })
   ]
 
@@ -32,8 +33,9 @@ locals {
         vrf.rd_auto ? "rd:unknown:0:0" : (
           vrf.rd_ipv4 ? "rd:ipv4-nn2:${vrf.route_distinguisher}" : (
             vrf.rd_as2 ? "rd:as2-nn2:${vrf.route_distinguisher}" : (
-              vrf.rd_as4 ? "rd:as4-nn2:${vrf.route_distinguisher}" : "unexpected_rd_format"
-      ))))
+              vrf.rd_as2_nn4 ? "rd:as2-nn4:${vrf.route_distinguisher}" : (
+                vrf.rd_as4 ? "rd:as4-nn2:${vrf.route_distinguisher}" : "unexpected_rd_format"
+      )))))
     })
   ]
 
@@ -59,7 +61,7 @@ locals {
             rt_raw         = rt
             rt_dme = rt == "auto" ? "route-target:unknown:0:0" : (
               can(regex("\\.", rt)) ? "route-target:ipv4-nn2:${rt}" : (
-                can(regex(":", rt)) ? (tonumber(split(":", rt)[0]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as4-nn2:${rt}") : "unexpected_rt_format"
+                can(regex(":", rt)) ? (tonumber(split(":", rt)[0]) <= 65535 ? (tonumber(split(":", rt)[1]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as2-nn4:${rt}") : "route-target:as4-nn2:${rt}") : "unexpected_rt_format"
             ))
           }],
           # Same AF export RTs
@@ -73,7 +75,7 @@ locals {
             rt_raw         = rt
             rt_dme = rt == "auto" ? "route-target:unknown:0:0" : (
               can(regex("\\.", rt)) ? "route-target:ipv4-nn2:${rt}" : (
-                can(regex(":", rt)) ? (tonumber(split(":", rt)[0]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as4-nn2:${rt}") : "unexpected_rt_format"
+                can(regex(":", rt)) ? (tonumber(split(":", rt)[0]) <= 65535 ? (tonumber(split(":", rt)[1]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as2-nn4:${rt}") : "route-target:as4-nn2:${rt}") : "unexpected_rt_format"
             ))
           }],
           # EVPN import RTs
@@ -87,7 +89,7 @@ locals {
             rt_raw         = rt
             rt_dme = rt == "auto" ? "route-target:unknown:0:0" : (
               can(regex("\\.", rt)) ? "route-target:ipv4-nn2:${rt}" : (
-                can(regex(":", rt)) ? (tonumber(split(":", rt)[0]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as4-nn2:${rt}") : "unexpected_rt_format"
+                can(regex(":", rt)) ? (tonumber(split(":", rt)[0]) <= 65535 ? (tonumber(split(":", rt)[1]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as2-nn4:${rt}") : "route-target:as4-nn2:${rt}") : "unexpected_rt_format"
             ))
           }],
           # EVPN export RTs
@@ -101,7 +103,7 @@ locals {
             rt_raw         = rt
             rt_dme = rt == "auto" ? "route-target:unknown:0:0" : (
               can(regex("\\.", rt)) ? "route-target:ipv4-nn2:${rt}" : (
-                can(regex(":", rt)) ? (tonumber(split(":", rt)[0]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as4-nn2:${rt}") : "unexpected_rt_format"
+                can(regex(":", rt)) ? (tonumber(split(":", rt)[0]) <= 65535 ? (tonumber(split(":", rt)[1]) <= 65535 ? "route-target:as2-nn2:${rt}" : "route-target:as2-nn4:${rt}") : "route-target:as4-nn2:${rt}") : "unexpected_rt_format"
             ))
           }],
           # Same AF import/export policies without route targets (route-maps, default VRF leaking)

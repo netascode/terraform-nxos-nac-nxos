@@ -16,11 +16,12 @@ locals {
 
   evpn_vnis_rd = [
     for vni in local.evpn_vnis : merge(vni, {
-      rd_none = vni.rd == null ? true : false
-      rd_auto = vni.rd == "auto" ? true : false
-      rd_ipv4 = can(regex("\\.", vni.rd)) ? true : false
-      rd_as2  = !can(regex("\\.", vni.rd)) && can(regex(":", vni.rd)) ? (tonumber(split(":", vni.rd)[0]) <= 65535 ? true : false) : false
-      rd_as4  = !can(regex("\\.", vni.rd)) && can(regex(":", vni.rd)) ? (tonumber(split(":", vni.rd)[0]) >= 65536 ? true : false) : false
+      rd_none    = vni.rd == null ? true : false
+      rd_auto    = vni.rd == "auto" ? true : false
+      rd_ipv4    = can(regex("\\.", vni.rd)) ? true : false
+      rd_as2     = !can(regex("\\.", vni.rd)) && can(regex(":", vni.rd)) ? (tonumber(split(":", vni.rd)[0]) <= 65535 ? tonumber(split(":", vni.rd)[1]) <= 65535 : false) : false
+      rd_as2_nn4 = !can(regex("\\.", vni.rd)) && can(regex(":", vni.rd)) ? (tonumber(split(":", vni.rd)[0]) <= 65535 ? tonumber(split(":", vni.rd)[1]) > 65535 : false) : false
+      rd_as4     = !can(regex("\\.", vni.rd)) && can(regex(":", vni.rd)) ? (tonumber(split(":", vni.rd)[0]) >= 65536 ? true : false) : false
     })
   ]
 
@@ -30,8 +31,9 @@ locals {
         vni.rd_auto ? "rd:unknown:0:0" : (
           vni.rd_ipv4 ? "rd:ipv4-nn2:${vni.rd}" : (
             vni.rd_as2 ? "rd:as2-nn2:${vni.rd}" : (
-              vni.rd_as4 ? "rd:as4-nn2:${vni.rd}" : "unexpected_rd_format"
-      ))))
+              vni.rd_as2_nn4 ? "rd:as2-nn4:${vni.rd}" : (
+                vni.rd_as4 ? "rd:as4-nn2:${vni.rd}" : "unexpected_rd_format"
+      )))))
     })
   ]
 
@@ -39,20 +41,22 @@ locals {
     for vni in local.evpn_vnis_rd_dme_format : merge(vni, {
       rt_imports_helper = [
         for value in vni.route_target_imports : {
-          format_auto = value == "auto" ? true : false
-          format_ipv4 = can(regex("\\.", value)) ? true : false
-          format_as2  = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) <= 65535 ? true : false) : false
-          format_as4  = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) >= 65536 ? true : false) : false
-          value       = value
+          format_auto    = value == "auto" ? true : false
+          format_ipv4    = can(regex("\\.", value)) ? true : false
+          format_as2     = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) <= 65535 ? tonumber(split(":", value)[1]) <= 65535 : false) : false
+          format_as2_nn4 = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) <= 65535 ? tonumber(split(":", value)[1]) > 65535 : false) : false
+          format_as4     = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) >= 65536 ? true : false) : false
+          value          = value
         }
       ]
       rt_exports_helper = [
         for value in vni.route_target_exports : {
-          format_auto = value == "auto" ? true : false
-          format_ipv4 = can(regex("\\.", value)) ? true : false
-          format_as2  = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) <= 65535 ? true : false) : false
-          format_as4  = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) >= 65536 ? true : false) : false
-          value       = value
+          format_auto    = value == "auto" ? true : false
+          format_ipv4    = can(regex("\\.", value)) ? true : false
+          format_as2     = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) <= 65535 ? tonumber(split(":", value)[1]) <= 65535 : false) : false
+          format_as2_nn4 = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) <= 65535 ? tonumber(split(":", value)[1]) > 65535 : false) : false
+          format_as4     = !can(regex("\\.", value)) && can(regex(":", value)) ? (tonumber(split(":", value)[0]) >= 65536 ? true : false) : false
+          value          = value
         }
       ]
     })
@@ -65,16 +69,18 @@ locals {
         entry.format_auto ? "route-target:unknown:0:0" : (
           entry.format_ipv4 ? "route-target:ipv4-nn2:${entry.value}" : (
             entry.format_as2 ? "route-target:as2-nn2:${entry.value}" : (
-              entry.format_as4 ? "route-target:as4-nn2:${entry.value}" : "unexpected_rt_format"
-        )))
+              entry.format_as2_nn4 ? "route-target:as2-nn4:${entry.value}" : (
+                entry.format_as4 ? "route-target:as4-nn2:${entry.value}" : "unexpected_rt_format"
+        ))))
       ]
       rt_exports_dme = [
         for entry in vni.rt_exports_helper :
         entry.format_auto ? "route-target:unknown:0:0" : (
           entry.format_ipv4 ? "route-target:ipv4-nn2:${entry.value}" : (
             entry.format_as2 ? "route-target:as2-nn2:${entry.value}" : (
-              entry.format_as4 ? "route-target:as4-nn2:${entry.value}" : "unexpected_rt_format"
-        )))
+              entry.format_as2_nn4 ? "route-target:as2-nn4:${entry.value}" : (
+                entry.format_as4 ? "route-target:as4-nn2:${entry.value}" : "unexpected_rt_format"
+        ))))
       ]
     })
   ]
