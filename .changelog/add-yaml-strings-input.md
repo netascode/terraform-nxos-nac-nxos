@@ -1,0 +1,1 @@
+- Add `yaml_strings` input to pass the data model as YAML strings, e.g. a model rendered by another module, as an alternative to `yaml_files` and `yaml_directories`

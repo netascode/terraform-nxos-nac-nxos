@@ -10,7 +10,7 @@ locals {
   )
 
   # YAML strings
-  yaml_strings = [for file in local.yaml_input_files : file(file) if !endswith(file, ".tftpl")]
+  yaml_strings = concat([for file in local.yaml_input_files : file(file) if !endswith(file, ".tftpl")], var.yaml_strings)
 
   # Defaults YAML (module defaults — user overrides merged inside function)
   defaults_yaml = file("${path.module}/defaults/defaults.yaml")

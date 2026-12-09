@@ -18,7 +18,7 @@ A Terraform module to configure Cisco NX-OS devices using [Network as Code](http
 
 ## Usage
 
-This module supports an inventory driven approach, where a complete NX-OS configuration or parts of it are either modeled in one or more YAML files (`yaml_files`, `yaml_directories`) or natively using Terraform variables (`model`). [File templates](https://netascode.cisco.com/docs/data_models/nxos/inventory/template/) (`*.tftpl`) are loaded from the same YAML inputs.
+This module supports an inventory driven approach, where a complete NX-OS configuration or parts of it are either modeled in one or more YAML files (`yaml_files`, `yaml_directories`), passed as YAML strings (`yaml_strings`), e.g. from another module, or natively using Terraform variables (`model`). [File templates](https://netascode.cisco.com/docs/data_models/nxos/inventory/template/) (`*.tftpl`) are loaded from the same YAML inputs.
 
 Configuration is defined per device under `nxos.devices`. Settings shared across devices can be defined once using [global](https://netascode.cisco.com/docs/data_models/nxos/inventory/global/) configuration, [device groups](https://netascode.cisco.com/docs/data_models/nxos/inventory/device_group/), [templates](https://netascode.cisco.com/docs/data_models/nxos/inventory/template/), [template instances](https://netascode.cisco.com/docs/data_models/nxos/inventory/template_instance/) and [interface groups](https://netascode.cisco.com/docs/data_models/nxos/inventory/interface_group/). The `managed_devices` and `managed_device_groups` variables can be used to limit which devices are managed by a Terraform run.
 
@@ -69,6 +69,7 @@ module "nxos" {
 | <a name="input_write_model_file"></a> [write\_model\_file](#input\_write\_model\_file) | Write the rendered data model to a single YAML file, e.g. for validation, testing and troubleshooting. Value is a path relative to the root module. Set to an empty string to disable. | `string` | `"model.yaml"` | no |
 | <a name="input_yaml_directories"></a> [yaml\_directories](#input\_yaml\_directories) | List of paths to YAML directories. Data model files (`*.yml`, `*.yaml`) are merged into the data model, file templates (`*.tftpl`) are made available to templates of type `file`. | `list(string)` | `[]` | no |
 | <a name="input_yaml_files"></a> [yaml\_files](#input\_yaml\_files) | List of paths to YAML files. Data model files are merged into the data model, file templates (`*.tftpl`) are made available to templates of type `file`. | `list(string)` | `[]` | no |
+| <a name="input_yaml_strings"></a> [yaml\_strings](#input\_yaml\_strings) | List of YAML strings, merged into the data model after the YAML files, e.g. a data model rendered by another module. | `list(string)` | `[]` | no |
 ## Outputs
 
 No outputs.

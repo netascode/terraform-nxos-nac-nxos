@@ -1,0 +1,1 @@
+- Use the default value when a module variable is set to `null` (`nullable = false`)
