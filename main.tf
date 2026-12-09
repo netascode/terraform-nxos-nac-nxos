@@ -13,7 +13,7 @@ locals {
   yaml_strings = concat([for file in local.yaml_input_files : file(file) if !endswith(file, ".tftpl")], var.yaml_strings)
 
   # Defaults YAML (module defaults — user overrides merged inside function)
-  defaults_yaml = file("${path.module}/defaults/defaults.yaml")
+  defaults_yaml = file("${path.module}/nac/defaults.yaml")
 
   # File templates (path -> content)
   file_templates = { for file in distinct(local.yaml_input_files) : file => file(file) if endswith(file, ".tftpl") }
