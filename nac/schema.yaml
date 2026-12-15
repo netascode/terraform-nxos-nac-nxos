@@ -3236,7 +3236,7 @@ snmp:
   contexts: list(include('snmp_contexts'), required=False, primary_key='name', ref_name='snmp_context')
   communities: list(include('snmp_communities'), required=False, primary_key='name')
   users: list(include('snmp_users'), required=False, primary_key='name')
-  hosts: list(include('snmp_hosts'), required=False, primary_key='host')
+  hosts: list(include('snmp_hosts'), required=False, unique='host,udp_port')
   rmon_events: list(include('snmp_rmon_events'), required=False, primary_key='number')
 
 snmp_users:
