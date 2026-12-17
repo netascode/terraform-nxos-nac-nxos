@@ -3631,6 +3631,15 @@ system_ngoam:
   loop_detection: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   loop_detection_periodic_probe_interval: any(int(min=60, max=3600), regex("^.*[\$\%]\{.*$"), required=False)
   loop_detection_port_recovery_interval: any(int(min=300, max=3600), regex("^.*[\$\%]\{.*$"), required=False)
+  loop_detection_disable_vlans: list(include('system_ngoam_loop_detection_disable_vlans'), required=False)
+
+system_ngoam_loop_detection_disable_vlans:
+  vlans: include('general_vlans')
+  ports: list(include('system_ngoam_loop_detection_disable_vlans_ports'), required=False, primary_key='interface_type,interface_id')
+
+system_ngoam_loop_detection_disable_vlans_ports:
+  interface_type: any(enum('ethernet', 'port-channel'), regex("^.*[\$\%]\{.*$"))
+  interface_id: any(str(), int(min=0))
 
 system_errdisable:
   detect_cause: include('system_errdisable_detect_cause', required=False)
