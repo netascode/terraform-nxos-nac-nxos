@@ -1,0 +1,1 @@
+- Add `unbounded` as a value for the telemetry sensor path `depth` (`telemetry.sensor_groups[].sensor_paths[].depth`), which also fixes a permanent diff for sensor paths configured with `depth unbounded`; `depth` now only accepts `0` to `32`, the range NX-OS accepts

@@ -62,7 +62,7 @@ resource "nxos_telemetry" "telemetry" {
     data_source = try(sg.data_source, null)
     sensor_paths = length(try(sg.sensor_paths, [])) > 0 ? { for sp in try(sg.sensor_paths, []) : sp.path => {
       alias            = try(sp.alias, null)
-      depth            = try(sp.depth, null)
+      depth            = try(tostring(sp.depth), null)
       filter_condition = try(sp.filter_condition, null)
       query_condition  = try(sp.query_condition, null)
     } } : null
