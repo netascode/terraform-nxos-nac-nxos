@@ -1,0 +1,1 @@
+- Add NGOAM loop detection disabled VLANs and ports (`system.ngoam.loop_detection_disable_vlans`)

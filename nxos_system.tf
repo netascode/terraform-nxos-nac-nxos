@@ -1023,6 +1023,13 @@ resource "nxos_system" "system" {
   ngoam_loop_detection_periodic_probe_interval = try(local.device_config[each.key].system.ngoam.loop_detection_periodic_probe_interval, null)
   ngoam_loop_detection_port_recovery_interval  = try(local.device_config[each.key].system.ngoam.loop_detection_port_recovery_interval, null)
 
+  # ngoamDisabled nested map (CLI: ngoam loop-detection > disable vlan <vlan-range> [port <port-range>])
+  ngoam_loop_detection_disabled_vlans = length(try(local.device_config[each.key].system.ngoam.loop_detection_disable_vlans, [])) > 0 ? { for entry in try(local.device_config[each.key].system.ngoam.loop_detection_disable_vlans, []) :
+    provider::utils::normalize_vlans(entry.vlans, "string-nxos") => {
+      port = length(try(entry.ports, [])) > 0 ? join(",", [for p in try(entry.ports, []) : "${p.interface_type}${p.interface_id}"]) : null
+    }
+  } : null
+
   # mplsIf nested map (CLI: mpls ip forwarding)
   mpls_interfaces = length(try(local.mpls_interfaces_by_device[each.key], [])) > 0 ? { for entry in try(local.mpls_interfaces_by_device[each.key], []) : entry.interface_id => {} } : null
 
