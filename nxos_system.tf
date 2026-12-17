@@ -382,6 +382,15 @@ locals {
     if try(vrf.mdt_v4_vxlan, null) != null || try(vrf.mdt_v6_vxlan, null) != null
   ] }
 
+  mrib_multipath_mode_map = {
+    "none"                    = "none"
+    "legacy"                  = "legacy"
+    "s-g-hash"                = "s-g-hash"
+    "s-g-hash-next-hop-based" = "s-g-hash-next-hop"
+    "nbm"                     = "nbm"
+    "sg-routerid"             = "sg-routerid"
+  }
+
   ngmvpn_configured = { for device in local.devices : device.name =>
     try(local.device_config[device.name].system.ip_multicast_overlay_distributed_dr, null) != null ||
     try(local.device_config[device.name].system.ip_multicast_overlay_spt_only, null) != null ||
@@ -477,6 +486,11 @@ resource "nxos_system" "system" {
     length(try(local.device_config[device.name].system.ip_ssh_source_interfaces, [])) > 0 ||
     length(try(local.device_config[device.name].system.ip_ftp_source_interfaces, [])) > 0 ||
     try(local.ngmvpn_configured[device.name], false) ||
+    try(local.device_config[device.name].system.ip_multicast_multipath, null) != null ||
+    try(local.device_config[device.name].system.ip_multicast_multipath_resilient, null) != null ||
+    try(local.device_config[device.name].system.ip_multicast_rpf_prefer_nbr, null) != null ||
+    try(local.device_config[device.name].system.ip_routing_multicast_holddown, null) != null ||
+    try(local.device_config[device.name].system.ip_routing_multicast_mfdm_buffer_route_count, null) != null ||
     try(local.device_config[device.name].system.l2rib, null) != null ||
     try(local.device_config[device.name].system.ngoam, null) != null ||
   length(try(local.mpls_interfaces_by_device[device.name], [])) > 0 }
@@ -984,6 +998,18 @@ resource "nxos_system" "system" {
     mdt_v4_vxlan = try(vrf.mdt_v4_vxlan, null)
     mdt_v6_vxlan = try(vrf.mdt_v6_vxlan, null)
   } } : null
+
+  # mribConfig attributes (CLI: ip multicast multipath, ip multicast rpf prefer-nbr, ip routing multicast holddown, ip routing multicast mfdm-buffer-route-count)
+  # The device ignores Mode unless ModeEnable is enabled, holddown 0 (disable-init-phase) is stored with holdEnable disabled,
+  # and mfdmType only selects the equivalent "ip" or "ipv4" keyword of mfdm-buffer-route-count.
+  mrib_multipath_mode             = try(local.mrib_multipath_mode_map[try(local.device_config[each.key].system.ip_multicast_multipath)], null)
+  mrib_multipath_mode_admin_state = try(local.device_config[each.key].system.ip_multicast_multipath, null) != null ? "enabled" : null
+  mrib_multipath_resilient        = try(local.device_config[each.key].system.ip_multicast_multipath_resilient, null)
+  mrib_rpf_prefer_pim_neighbor    = try(local.device_config[each.key].system.ip_multicast_rpf_prefer_nbr, null)
+  mrib_holddown                   = try(local.device_config[each.key].system.ip_routing_multicast_holddown, null)
+  mrib_holddown_admin_state       = try(local.device_config[each.key].system.ip_routing_multicast_holddown, null) == null ? null : (try(local.device_config[each.key].system.ip_routing_multicast_holddown) == 0 ? "disabled" : "enabled")
+  mrib_mfdm_buffer_route_size     = try(local.device_config[each.key].system.ip_routing_multicast_mfdm_buffer_route_count, null)
+  mrib_mfdm_buffer_route_type     = try(local.device_config[each.key].system.ip_routing_multicast_mfdm_buffer_route_count, null) != null ? "mfdmip" : null
 
   # l2ribEvpnMACmob attributes (CLI: l2rib dup-host-mac-detection, l2rib dup-host-mac-recovery)
   l2rib_duplicate_mac_detection_moves      = try(local.device_config[each.key].system.l2rib.dup_host_mac_detection_moves, null)

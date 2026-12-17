@@ -1,0 +1,1 @@
+- Add multicast multipath, RPF and MRIB route settings (`system.ip_multicast_multipath`, `system.ip_multicast_multipath_resilient`, `system.ip_multicast_rpf_prefer_nbr`, `system.ip_routing_multicast_holddown`, `system.ip_routing_multicast_mfdm_buffer_route_count`)
