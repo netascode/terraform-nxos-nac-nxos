@@ -90,11 +90,12 @@ locals {
       for vni in local.evpn_vnis_rt_dme_format : vni if vni.device == device.name
     ]
   }
+  evpn_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].evpn, null) != null }
 }
 
 resource "nxos_evpn" "evpn" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].evpn, null) != null }
+  for_each    = local.evpn_devices
   device      = each.key
   admin_state = null
 

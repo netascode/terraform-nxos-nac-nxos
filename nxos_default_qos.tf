@@ -13,17 +13,18 @@ locals {
   police_unit_map = {
     "percent" = "pct"
   }
-}
-
-resource "nxos_default_qos" "default_qos" {
-  for_each = { for device in local.devices : device.name => device
+  default_qos_devices = { for device in local.devices : device.name => device.name
     if length(try(local.device_config[device.name].qos.class_maps, [])) > 0 ||
     length(try(local.device_config[device.name].qos.policy_maps, [])) > 0 ||
     length([for int in try(local.device_config[device.name].interfaces.ethernets, []) : int if try(int.service_policy_type_qos_input, null) != null]) > 0 ||
     length([for int in try(local.device_config[device.name].interfaces.vlans, []) : int if try(int.service_policy_type_qos_input, null) != null]) > 0 ||
     length([for int in try(local.device_config[device.name].interfaces.port_channels, []) : int if try(int.service_policy_type_qos_input, null) != null]) > 0 ||
   try(local.device_config[device.name].interfaces.nve.service_policy_type_qos_input, null) != null }
-  device = each.key
+}
+
+resource "nxos_default_qos" "default_qos" {
+  for_each = local.default_qos_devices
+  device   = each.key
   class_maps = length(try(local.device_config[each.key].qos.class_maps, [])) > 0 ? { for cm in try(local.device_config[each.key].qos.class_maps, []) : cm.name => {
     match_type = try(cm.match_type, null)
     dscp_values = length(try(cm.match_dscp_values, [])) > 0 ? { for dscp in try(cm.match_dscp_values, []) : try(local.dscp_int_to_string_map[dscp], tostring(dscp)) => {

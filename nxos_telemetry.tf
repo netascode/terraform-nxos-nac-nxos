@@ -1,5 +1,5 @@
-resource "nxos_telemetry" "telemetry" {
-  for_each = { for device in local.devices : device.name => device
+locals {
+  telemetry_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].telemetry.batch_dme_events, null) != null ||
     try(local.device_config[device.name].telemetry.merge_subscriptions, null) != null ||
     try(local.device_config[device.name].telemetry.certificate_filename, null) != null ||
@@ -14,6 +14,10 @@ resource "nxos_telemetry" "telemetry" {
     length(try(local.device_config[device.name].telemetry.destination_groups, [])) > 0 ||
     length(try(local.device_config[device.name].telemetry.sensor_groups, [])) > 0 ||
   length(try(local.device_config[device.name].telemetry.subscriptions, [])) > 0 }
+}
+
+resource "nxos_telemetry" "telemetry" {
+  for_each                             = local.telemetry_devices
   device                               = each.key
   batch_dme_events                     = try(local.device_config[each.key].telemetry.batch_dme_events, null)
   merge_subscriptions                  = try(local.device_config[each.key].telemetry.merge_subscriptions, null)

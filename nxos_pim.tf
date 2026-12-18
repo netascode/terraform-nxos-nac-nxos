@@ -75,12 +75,14 @@ locals {
     { "default" = try(local.device_config[device.name].routing.pim, {}) },
     { for vrf in try(local.device_config[device.name].routing.pim.vrfs, []) : vrf.vrf => vrf },
   ) }
+  pim_interfaces_devices = toset([for int in local.pim_interfaces : int.device])
+  pim_devices = { for device in local.devices : device.name => device.name
+    if try(local.device_config[device.name].routing.pim, null) != null ||
+  contains(local.pim_interfaces_devices, device.name) }
 }
 
 resource "nxos_pim" "pim" {
-  for_each = { for device in local.devices : device.name => device
-    if try(local.device_config[device.name].routing.pim, null) != null ||
-  length([for int in local.pim_interfaces : int if int.device == device.name]) > 0 }
+  for_each             = local.pim_devices
   device               = each.key
   admin_state          = null
   instance_admin_state = null

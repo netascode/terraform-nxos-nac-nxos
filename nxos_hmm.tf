@@ -9,12 +9,13 @@ locals {
   hmm_mode_map = {
     "anycast-gateway" = "anycastGW"
   }
+  hmm_devices = { for device in local.devices : device.name => device.name
+    if try(local.device_config[device.name].fabric_forwarding, null) != null ||
+  length([for int in try(local.device_config[device.name].interfaces.vlans, []) : int if try(int.fabric_forwarding_mode, null) != null || try(int.fabric_forwarding_mode_anycast_gateway_proxy, null) != null]) > 0 }
 }
 
 resource "nxos_hmm" "hmm" {
-  for_each = { for device in local.devices : device.name => device
-    if try(local.device_config[device.name].fabric_forwarding, null) != null ||
-  length([for int in try(local.device_config[device.name].interfaces.vlans, []) : int if try(int.fabric_forwarding_mode, null) != null || try(int.fabric_forwarding_mode_anycast_gateway_proxy, null) != null]) > 0 }
+  for_each                         = local.hmm_devices
   device                           = each.key
   admin_state                      = null
   instance_admin_state             = null

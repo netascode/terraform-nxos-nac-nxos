@@ -58,15 +58,16 @@ locals {
       } } : null
     } if try(vrf.security_enforce_tag, null) != null || try(vrf.security_enforce_default, null) != null || length(try(vrf.security_contracts, [])) > 0 }
   }
-}
-
-resource "nxos_esg" "esg" {
-  for_each = { for device in local.devices : device.name => device
+  esg_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].security_group.mac_segmentation, null) != null ||
     length(try(local.device_config[device.name].security_group.security_groups, [])) > 0 ||
     length(try(local.device_config[device.name].security_group.class_maps, [])) > 0 ||
     length(try(local.device_config[device.name].security_group.policy_maps, [])) > 0 ||
   length([for vrf in try(local.device_config[device.name].vrfs, []) : vrf if try(vrf.security_enforce_tag, null) != null || try(vrf.security_enforce_default, null) != null || length(try(vrf.security_contracts, [])) > 0]) > 0 }
+}
+
+resource "nxos_esg" "esg" {
+  for_each         = local.esg_devices
   device           = each.key
   mac_segmentation = try(local.device_config[each.key].security_group.mac_segmentation, null)
 

@@ -105,12 +105,13 @@ locals {
       } if try(eth.channel_group, null) != null && contains([for pc in try(local.device_config[device.name].interfaces.port_channels, []) : pc.id], eth.channel_group)
     ]
   ]) : "${m.device}/${m.port_channel}/${m.interface_dn}" => m }
+  port_channel_interface_devices = { for device in local.devices : device.name => device.name
+  if length(try(local.device_config[device.name].interfaces.port_channels, [])) > 0 }
 }
 
 resource "nxos_port_channel_interface" "port_channel_interface" {
-  for_each = { for device in local.devices : device.name => device
-  if length(try(local.device_config[device.name].interfaces.port_channels, [])) > 0 }
-  device = each.key
+  for_each = local.port_channel_interface_devices
+  device   = each.key
   port_channel_interfaces = length(try(local.device_config[each.key].interfaces.port_channels, [])) > 0 ? { for int in try(local.device_config[each.key].interfaces.port_channels, []) : "po${int.id}" => {
     port_channel_mode  = try([for eth in try(local.device_config[each.key].interfaces.ethernets, []) : try(eth.channel_group_mode, null) if try(eth.channel_group, null) == int.id][0], null)
     minimum_links      = try(int.lacp_min_links, null)
@@ -244,8 +245,7 @@ resource "nxos_port_channel_interface" "member" {
 # port-channels. Every port-channel is listed, as removing an entry from the map deletes the port-channel, and the
 # reset deletion policy keeps destroying this instance from deleting the port-channels created by the main instance.
 resource "nxos_port_channel_interface" "ethernet_segment" {
-  for_each = { for device in local.devices : device.name => device
-  if length(try(local.device_config[device.name].interfaces.port_channels, [])) > 0 }
+  for_each        = local.port_channel_interface_devices
   device          = each.key
   deletion_policy = "reset"
   port_channel_interfaces = { for int in try(local.device_config[each.key].interfaces.port_channels, []) : "po${int.id}" => {

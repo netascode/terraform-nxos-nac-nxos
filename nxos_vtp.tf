@@ -9,11 +9,12 @@ locals {
       } if try(int.vtp, null) != null && try(int.switchport.enabled, local.default_switchport_enabled[device.name]) },
     )
   }
+  vtp_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].vtp, null) != null || length(local.vtp_interfaces_map[device.name]) > 0 }
 }
 
 resource "nxos_vtp" "vtp" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].vtp, null) != null || length(local.vtp_interfaces_map[device.name]) > 0 }
+  for_each             = local.vtp_devices
   device               = each.key
   admin_state          = "enabled"
   instance_admin_state = "enabled"

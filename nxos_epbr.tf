@@ -44,13 +44,14 @@ locals {
       try(int.epbr.l2_policy_reverse, null) != null ? { "${int.id};l2;reverse" = { policy = int.epbr.l2_policy_reverse, egress_interface = try(int.epbr.l2_policy_reverse_egress_interface_type, null) != null ? "${local.intf_prefix_map[try(int.epbr.l2_policy_reverse_egress_interface_type)]}${try(int.epbr.l2_policy_reverse_egress_interface_id, "")}" : null } } : {},
     )
   ]...) }
+  epbr_devices = { for device in local.devices : device.name => device.name
+    if try(local.device_config[device.name].epbr, null) != null ||
+  length(local.epbr_interfaces_map[device.name]) > 0 }
 }
 
 resource "nxos_epbr" "epbr" {
-  for_each = { for device in local.devices : device.name => device
-    if try(local.device_config[device.name].epbr, null) != null ||
-  length(local.epbr_interfaces_map[device.name]) > 0 }
-  device = each.key
+  for_each = local.epbr_devices
+  device   = each.key
 
   services = length(try(local.device_config[each.key].epbr.services, [])) > 0 ? { for svc in try(local.device_config[each.key].epbr.services, []) : svc.name => {
     type                           = try(svc.type, null)

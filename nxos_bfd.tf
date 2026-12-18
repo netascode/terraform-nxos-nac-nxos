@@ -68,12 +68,14 @@ locals {
       ]),
     )
   ])
+  bfd_interfaces_devices = toset([for int in local.bfd_interfaces : int.device])
+  bfd_devices = { for device in local.devices : device.name => device.name
+    if try(local.device_config[device.name].bfd, null) != null ||
+  contains(local.bfd_interfaces_devices, device.name) }
 }
 
 resource "nxos_bfd" "bfd" {
-  for_each = { for device in local.devices : device.name => device
-    if try(local.device_config[device.name].bfd, null) != null ||
-  length([for int in local.bfd_interfaces : int if int.device == device.name]) > 0 }
+  for_each                       = local.bfd_devices
   device                         = each.key
   admin_state                    = null
   instance_admin_state           = null

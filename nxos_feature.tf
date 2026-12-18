@@ -1,7 +1,11 @@
-resource "nxos_feature" "feature" {
-  for_each = { for device in local.devices : device.name => device
+locals {
+  feature_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].feature, null) != null ||
   try(local.device_config[device.name].feature_set, null) != null }
+}
+
+resource "nxos_feature" "feature" {
+  for_each                                 = local.feature_devices
   device                                   = each.key
   analytics                                = try(local.device_config[each.key].feature.analytics, null) == null ? null : (try(local.device_config[each.key].feature.analytics) ? "enabled" : "disabled")
   bash_shell                               = try(local.device_config[each.key].feature.bash_shell, null) == null ? null : (try(local.device_config[each.key].feature.bash_shell) ? "enabled" : "disabled")

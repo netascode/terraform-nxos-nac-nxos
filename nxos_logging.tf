@@ -25,12 +25,13 @@ locals {
   logging_pim_facilities_map = { for device in local.devices : device.name => try(local.device_config[device.name].routing.pim.logging_level, null) == null ? {} : {
     "pim" = { level = local.logging_severity_level_map[try(local.device_config[device.name].routing.pim.logging_level)] }
   } }
+  logging_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].logging, null) != null || length(local.logging_sla_facilities_map[device.name]) > 0 || length(local.logging_pim_facilities_map[device.name]) > 0 }
 }
 
 resource "nxos_logging" "logging" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].logging, null) != null || length(local.logging_sla_facilities_map[device.name]) > 0 || length(local.logging_pim_facilities_map[device.name]) > 0 }
-  device = each.key
+  for_each = local.logging_devices
+  device   = each.key
 
   # loggingLogLevel
   all   = try(local.device_config[each.key].logging.logging, null) == null ? null : (try(local.device_config[each.key].logging.logging) ? "enableall" : "disableall")

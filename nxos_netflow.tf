@@ -1,8 +1,12 @@
-resource "nxos_netflow" "netflow" {
-  for_each = { for device in local.devices : device.name => device
+locals {
+  netflow_devices = { for device in local.devices : device.name => device.name
     if length(try(local.device_config[device.name].netflow.hardware_profiles, [])) > 0 ||
   length(try(local.device_config[device.name].netflow.class_maps, [])) > 0 }
-  device = each.key
+}
+
+resource "nxos_netflow" "netflow" {
+  for_each = local.netflow_devices
+  device   = each.key
 
   hardware_profiles = length(try(local.device_config[each.key].netflow.hardware_profiles, [])) > 0 ? { for profile in try(local.device_config[each.key].netflow.hardware_profiles, []) : profile.name => {
     burst_interval_shift = try(profile.burst_interval_shift, null)

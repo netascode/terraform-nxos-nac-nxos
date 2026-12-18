@@ -56,13 +56,14 @@ locals {
       root_type  = try(local.spanning_tree_mst_root_instances[device.name][id].root, null)
     }
   } }
-}
-
-resource "nxos_spanning_tree" "spanning_tree" {
-  for_each = { for device in local.devices : device.name => device
+  spanning_tree_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].spanning_tree, null) != null ||
     length([for int in try(local.device_config[device.name].interfaces.ethernets, []) : int if try(int.spanning_tree, null) != null]) > 0 ||
   length([for int in try(local.device_config[device.name].interfaces.port_channels, []) : int if try(int.spanning_tree, null) != null]) > 0 }
+}
+
+resource "nxos_spanning_tree" "spanning_tree" {
+  for_each             = local.spanning_tree_devices
   device               = each.key
   instance_admin_state = null
   bridge_assurance     = try(local.device_config[each.key].spanning_tree.bridge_assurance, null) != null ? (try(local.device_config[each.key].spanning_tree.bridge_assurance) ? "enabled" : "disabled") : null

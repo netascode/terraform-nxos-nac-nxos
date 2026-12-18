@@ -77,13 +77,15 @@ locals {
       ]),
     )
   ])
+  hsrp_interfaces_devices = toset([for int in local.hsrp_interfaces : int.device])
+  hsrp_devices = { for device in local.devices : device.name => device.name
+    if try(local.device_config[device.name].system.hsrp_bfd, null) != null ||
+    try(local.device_config[device.name].system.hsrp_timers_extended_hold, null) != null ||
+  contains(local.hsrp_interfaces_devices, device.name) }
 }
 
 resource "nxos_hsrp" "hsrp" {
-  for_each = { for device in local.devices : device.name => device
-    if try(local.device_config[device.name].system.hsrp_bfd, null) != null ||
-    try(local.device_config[device.name].system.hsrp_timers_extended_hold, null) != null ||
-  length([for int in local.hsrp_interfaces : int if int.device == device.name]) > 0 }
+  for_each                             = local.hsrp_devices
   device                               = each.key
   admin_state                          = null
   instance_admin_state                 = null

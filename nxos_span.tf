@@ -10,12 +10,13 @@ locals {
     "3"               = "v3"
     "3-rfc-compliant" = "v3-rfc-compliant"
   }
+  span_devices = { for device in local.devices : device.name => device.name
+  if length(try(local.device_config[device.name].monitor_sessions, [])) > 0 }
 }
 
 resource "nxos_span" "span" {
-  for_each = { for device in local.devices : device.name => device
-  if length(try(local.device_config[device.name].monitor_sessions, [])) > 0 }
-  device = each.key
+  for_each = local.span_devices
+  device   = each.key
   sessions = length(try(local.device_config[each.key].monitor_sessions, [])) > 0 ? { for session in try(local.device_config[each.key].monitor_sessions, []) : session.id => {
     acl_name                   = try(session.filter_access_group, null)
     config_state               = try(session.shutdown, null) == null ? null : try(session.shutdown) ? "down" : "up"

@@ -138,10 +138,8 @@ locals {
   ipv6_interfaces_by_device_vrf = {
     for entry in local.ipv6_interfaces : "${entry.device}/${entry.vrf}" => entry...
   }
-}
-
-resource "nxos_ipv6" "ipv6" {
-  for_each = { for device in local.devices : device.name => device
+  ipv6_interfaces_devices = toset([for int in local.ipv6_interfaces : int.device])
+  ipv6_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].system.ipv6_routing, null) != null ||
     try(local.device_config[device.name].system.ipv6_access_list_match_local_traffic, null) != null ||
     try(local.device_config[device.name].nd.drop_nd_fragments, null) != null ||
@@ -151,8 +149,12 @@ resource "nxos_ipv6" "ipv6" {
     length(try(local.device_config[device.name].vrfs, [])) > 0 ||
     length(try(local.device_config[device.name].routing.ipv6_routes, [])) > 0 ||
     length(try(local.device_config[device.name].routing.ipv6_route_static_bfds, [])) > 0 ||
-  length([for int in local.ipv6_interfaces : int if int.device == device.name]) > 0 }
-  device = each.key
+  contains(local.ipv6_interfaces_devices, device.name) }
+}
+
+resource "nxos_ipv6" "ipv6" {
+  for_each = local.ipv6_devices
+  device   = each.key
 
   access_list_match_local        = try(local.device_config[each.key].system.ipv6_access_list_match_local_traffic, null) != null ? (try(local.device_config[each.key].system.ipv6_access_list_match_local_traffic) ? "enabled" : "disabled") : null
   admin_state                    = try(local.device_config[each.key].system.ipv6_routing, null) != null ? (try(local.device_config[each.key].system.ipv6_routing) ? "enabled" : "disabled") : null

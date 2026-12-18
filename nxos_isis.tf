@@ -1,6 +1,7 @@
 locals {
+  isis_interfaces_by_device = { for int in local.isis_interfaces : int.device => int... }
   isis_interfaces_map = { for device in local.devices : device.name =>
-    { for int in local.isis_interfaces : "${int.type}${int.id}" => {
+    { for int in try(local.isis_interfaces_by_device[device.name], []) : "${int.type}${int.id}" => {
       authentication_check         = int.isis_authentication_check
       authentication_check_l1      = int.isis_authentication_check_level_1
       authentication_check_l2      = int.isis_authentication_check_level_2
@@ -44,7 +45,7 @@ locals {
       ipv4_bfd                     = int.isis_bfd
       ipv6_bfd                     = int.isis_ipv6_bfd
       ipv6                         = int.isis_ipv6
-    } if int.device == device.name && int.isis_instance_name != null }
+    } if int.isis_instance_name != null }
   }
   isis_interfaces = concat(local.interfaces_ethernets, local.interfaces_loopbacks, local.interfaces_vlans, local.interfaces_port_channels, local.interfaces_subinterfaces)
 }

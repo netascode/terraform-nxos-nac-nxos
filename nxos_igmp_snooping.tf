@@ -4,12 +4,13 @@ locals {
     for config in try(local.device_config[device.name].vlan.configurations, []) : config
     if try(config.igmp_snooping, null) != null || try(config.layer_2_multicast_lookup_mac, null) != null
   ] }
+  igmp_snooping_devices = { for device in local.devices : device.name => device.name
+    if try(local.device_config[device.name].igmp_snooping, null) != null ||
+  length(try(local.igmp_snooping_vlans_map[device.name], [])) > 0 }
 }
 
 resource "nxos_igmp_snooping" "igmp_snooping" {
-  for_each = { for device in local.devices : device.name => device
-    if try(local.device_config[device.name].igmp_snooping, null) != null ||
-  length(try(local.igmp_snooping_vlans_map[device.name], [])) > 0 }
+  for_each                                   = local.igmp_snooping_devices
   device                                     = each.key
   domain_control                             = try(local.device_config[each.key].igmp_snooping.optimise_multicast_flood, null) == null ? null : (try(local.device_config[each.key].igmp_snooping.optimise_multicast_flood) ? "opt-flood" : "")
   global_vlan_vxlan                          = try(local.device_config[each.key].igmp_snooping.vxlan, null)

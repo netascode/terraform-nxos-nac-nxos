@@ -8,11 +8,12 @@ locals {
       port_priority            = try(int.power_inline_port_priority, null)
     } if try(int.power_inline, null) != null || try(int.power_inline_max, null) != null || try(int.power_inline_default_consumption, null) != null || try(int.power_inline_police_action, null) != null || try(int.power_inline_port_priority, null) != null
   } }
+  poe_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].system.logging_level_poed, null) != null || length(local.poe_interfaces_map[device.name]) > 0 }
 }
 
 resource "nxos_poe" "poe" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].system.logging_level_poed, null) != null || length(local.poe_interfaces_map[device.name]) > 0 }
+  for_each             = local.poe_devices
   device               = each.key
   instance_admin_state = "enabled"
   logging_level        = try(local.device_config[each.key].system.logging_level_poed, null)

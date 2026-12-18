@@ -4,11 +4,12 @@ locals {
     "aes-128" = "aes128"
     "aes-256" = "aes256"
   }
+  snmp_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].snmp, null) != null }
 }
 
 resource "nxos_snmp" "snmp" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].snmp, null) != null }
+  for_each                                              = local.snmp_devices
   device                                                = each.key
   contact                                               = try(local.device_config[each.key].snmp.contact, null)
   location                                              = try(local.device_config[each.key].snmp.location, null)

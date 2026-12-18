@@ -6,13 +6,14 @@ locals {
     "3" = "soft_error_reset_replay_all_cfg"
     "4" = "soft_error_diag_failure"
   }
+  eem_devices = { for device in local.devices : device.name => device.name
+    if length(try(local.device_config[device.name].event_manager.environments, [])) > 0 ||
+  length(try(local.device_config[device.name].event_manager.applets, [])) > 0 }
 }
 
 resource "nxos_eem" "eem" {
-  for_each = { for device in local.devices : device.name => device
-    if length(try(local.device_config[device.name].event_manager.environments, [])) > 0 ||
-  length(try(local.device_config[device.name].event_manager.applets, [])) > 0 }
-  device = each.key
+  for_each = local.eem_devices
+  device   = each.key
   environment_variables = length(try(local.device_config[each.key].event_manager.environments, [])) > 0 ? { for env in try(local.device_config[each.key].event_manager.environments, []) : env.name => {
     value = try(env.value, null)
   } } : null

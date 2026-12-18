@@ -1,7 +1,11 @@
-resource "nxos_track" "track" {
-  for_each = { for device in local.devices : device.name => device
+locals {
+  track_devices = { for device in local.devices : device.name => device.name
   if length(try(local.device_config[device.name].tracks, [])) > 0 }
-  device = each.key
+}
+
+resource "nxos_track" "track" {
+  for_each = local.track_devices
+  device   = each.key
   objects = length(try(local.device_config[each.key].tracks, [])) > 0 ? { for track in try(local.device_config[each.key].tracks, []) : track.id => {
     delay_down              = try(track.delay_down, null)
     delay_down_milliseconds = try(track.delay_down_milliseconds, null)

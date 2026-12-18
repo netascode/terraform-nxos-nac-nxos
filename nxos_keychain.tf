@@ -19,13 +19,14 @@ locals {
     for keychain in try(local.device_config[device.name].key_chains, []) : true
     if try(keychain.macsec, false)
   ] }
+  keychain_devices = { for device in local.devices : device.name => device.name
+    if length(try(local.device_config[device.name].key_chains, [])) > 0 ||
+  try(local.device_config[device.name].macsec.key_chain_macsec_psk_no_show, null) != null }
 }
 
 resource "nxos_keychain" "keychain" {
-  for_each = { for device in local.devices : device.name => device
-    if length(try(local.device_config[device.name].key_chains, [])) > 0 ||
-  try(local.device_config[device.name].macsec.key_chain_macsec_psk_no_show, null) != null }
-  device = each.key
+  for_each = local.keychain_devices
+  device   = each.key
   keychains = length(try(local.keychain_classic_map[each.key], [])) > 0 ? { for keychain in try(local.device_config[each.key].key_chains, []) : keychain.name => {
     keys = length(try(keychain.keys, [])) > 0 ? { for key in try(keychain.keys, []) : key.id => {
       cryptographic_algorithm     = try(local.keychain_crypto_algorithm_map[try(key.cryptographic_algorithm)], null)

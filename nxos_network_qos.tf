@@ -1,8 +1,12 @@
-resource "nxos_network_qos" "network_qos" {
-  for_each = { for device in local.devices : device.name => device
+locals {
+  network_qos_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].qos.system_service_policy_network, null) != null ||
     length(try(local.device_config[device.name].qos.network_class_maps, [])) > 0 ||
   length(try(local.device_config[device.name].qos.network_policy_maps, [])) > 0 }
+}
+
+resource "nxos_network_qos" "network_qos" {
+  for_each                  = local.network_qos_devices
   device                    = each.key
   system_in_policy_map_name = try(local.device_config[each.key].qos.system_service_policy_network, null)
   policy_map_statistics     = try(local.device_config[each.key].qos.system_service_policy_network_statistics, null)

@@ -1,7 +1,11 @@
-resource "nxos_analytics" "analytics" {
-  for_each = { for device in local.devices : device.name => device
+locals {
+  analytics_devices = { for device in local.devices : device.name => device.name
   if try(local.device_config[device.name].analytics, null) != null }
-  device = each.key
+}
+
+resource "nxos_analytics" "analytics" {
+  for_each = local.analytics_devices
+  device   = each.key
 
   instances = {
     "analytics" = {

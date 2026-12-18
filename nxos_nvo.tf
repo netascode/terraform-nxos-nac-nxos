@@ -15,10 +15,7 @@ locals {
     "multicast_level" = "mcast"
     "unicast_level"   = "ucast"
   }
-}
-
-resource "nxos_nvo" "nvo" {
-  for_each = { for device in local.devices : device.name => device
+  nvo_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].system.nv_overlay_vxlan_udp_port, null) != null ||
     try(local.device_config[device.name].system.nv_overlay_vxlan_udp_source_port_mode, null) != null ||
     try(local.device_config[device.name].evpn.multisite_border_gateway, null) != null ||
@@ -26,6 +23,10 @@ resource "nxos_nvo" "nvo" {
     try(local.device_config[device.name].evpn.multihoming, null) != null ||
     try(local.device_config[device.name].system.advertise_evpn_multicast, null) != null ||
   try(local.device_config[device.name].interfaces.nve, null) != null }
+}
+
+resource "nxos_nvo" "nvo" {
+  for_each                   = local.nvo_devices
   device                     = each.key
   vxlan_udp_port             = try(local.device_config[each.key].system.nv_overlay_vxlan_udp_port, null)
   vxlan_udp_source_port_mode = try(local.device_config[each.key].system.nv_overlay_vxlan_udp_source_port_mode, null)
@@ -87,11 +88,15 @@ resource "nxos_nvo" "nvo" {
   ]
 }
 
+locals {
+  evpn_multihoming_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].evpn.multihoming, null) != null }
+}
+
 # EVPN multihoming must be enabled before interfaces use core tracking, while the main instance depends on the interfaces.
 # The reset deletion policy keeps this instance from deleting the other sys/eps child objects on destroy.
 resource "nxos_nvo" "evpn_multihoming" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].evpn.multihoming, null) != null }
+  for_each        = local.evpn_multihoming_devices
   device          = each.key
   deletion_policy = "reset"
 

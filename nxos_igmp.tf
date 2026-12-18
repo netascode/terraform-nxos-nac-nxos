@@ -72,12 +72,13 @@ locals {
     keys(local.igmp_ssm_translates_by_device_vrf[device.name]),
     [for int in local.igmp_interfaces : int.vrf if int.device == device.name],
   )) }
+  igmp_devices = { for device in local.devices : device.name => device.name
+    if try(local.device_config[device.name].igmp, null) != null ||
+  length(local.igmp_vrfs_by_device[device.name]) > 0 }
 }
 
 resource "nxos_igmp" "igmp" {
-  for_each = { for device in local.devices : device.name => device
-    if try(local.device_config[device.name].igmp, null) != null ||
-  length(local.igmp_vrfs_by_device[device.name]) > 0 }
+  for_each                = local.igmp_devices
   device                  = each.key
   any_query_destination   = try(local.device_config[each.key].igmp.any_query_destination, null)
   bootup_delay            = try(local.device_config[each.key].igmp.bootup_delay, null)

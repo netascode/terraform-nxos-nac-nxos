@@ -5,12 +5,13 @@ locals {
     { "default" = try(local.device_config[device.name].routing.msdp, {}) },
     { for vrf in try(local.device_config[device.name].routing.msdp.vrfs, []) : vrf.vrf => vrf },
   ) }
+  msdp_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].routing.msdp, null) != null }
 }
 
 resource "nxos_msdp" "msdp" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].routing.msdp, null) != null }
-  device = each.key
+  for_each = local.msdp_devices
+  device   = each.key
 
   vrfs = { for vrf_name, vrf in local.msdp_vrf_configs[each.key] : vrf_name => {
     # The provider only accepts "flush-routes", a null value unsets it

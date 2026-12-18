@@ -8,10 +8,7 @@ locals {
     "rsa" = "Type_RSA"
     "ecc" = "Type_ECC"
   }
-}
-
-resource "nxos_user_management" "user_management" {
-  for_each = { for device in local.devices : device.name => device
+  user_management_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].aaa.users, null) != null ||
     try(local.device_config[device.name].banner, null) != null ||
     try(local.device_config[device.name].system.login_block_for, null) != null ||
@@ -25,7 +22,11 @@ resource "nxos_user_management" "user_management" {
     try(local.device_config[device.name].aaa.accounting, null) != null ||
     length(try(local.device_config[device.name].crypto.keys, [])) > 0 ||
   length(try(local.device_config[device.name].crypto.ca_trustpoints, [])) > 0 }
-  device = each.key
+}
+
+resource "nxos_user_management" "user_management" {
+  for_each = local.user_management_devices
+  device   = each.key
 
   # Top-level attributes (aaaUserEp) — data model path: users
   alphabet_sequence         = try(local.device_config[each.key].aaa.users.userpassphrase.sequence_alphabet_length, null)

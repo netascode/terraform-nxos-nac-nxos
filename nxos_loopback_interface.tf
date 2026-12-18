@@ -97,12 +97,13 @@ locals {
       }
     ]
   ])
+  loopback_interface_devices = { for device in local.devices : device.name => device.name
+  if length(try(local.device_config[device.name].interfaces.loopbacks, [])) > 0 }
 }
 
 resource "nxos_loopback_interface" "loopback_interface" {
-  for_each = { for device in local.devices : device.name => device
-  if length(try(local.device_config[device.name].interfaces.loopbacks, [])) > 0 }
-  device = each.key
+  for_each = local.loopback_interface_devices
+  device   = each.key
   loopback_interfaces = length(try(local.device_config[each.key].interfaces.loopbacks, [])) > 0 ? { for int in try(local.device_config[each.key].interfaces.loopbacks, []) : "lo${int.id}" => {
     admin_state  = try(int.shutdown, null) == null ? "up" : (try(int.shutdown) ? "down" : "up")
     description  = try(int.description, null)

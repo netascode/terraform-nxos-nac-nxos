@@ -23,13 +23,14 @@ locals {
     "pps"     = "pps"
     "percent" = "pct"
   }
-}
-
-resource "nxos_queuing_qos" "queuing_qos" {
-  for_each = { for device in local.devices : device.name => device
+  queuing_qos_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].qos.system_service_policy_queuing_output, null) != null ||
     length(try(local.device_config[device.name].qos.queuing_policy_maps, [])) > 0 ||
   length(local.queuing_policy_interface_out_map[device.name]) > 0 }
+}
+
+resource "nxos_queuing_qos" "queuing_qos" {
+  for_each                   = local.queuing_qos_devices
   device                     = each.key
   system_out_policy_map_name = try(local.device_config[each.key].qos.system_service_policy_queuing_output, null)
   policy_map_statistics      = try(local.device_config[each.key].qos.system_service_policy_queuing_output_statistics, null)

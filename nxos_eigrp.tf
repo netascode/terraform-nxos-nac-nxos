@@ -73,9 +73,10 @@ locals {
   } }
 
   # Interfaces per device and "<process>/<vrf>"
+  eigrp_interfaces_by_device = { for int in local.eigrp_interfaces : int.device => int... }
   eigrp_interfaces_map = { for device in local.devices : device.name => {
-    for proc_vrf in distinct([for int in local.eigrp_interfaces : "${int.eigrp_instance_name}/${int.vrf}" if int.device == device.name && int.eigrp_instance_name != null]) :
-    proc_vrf => { for int in local.eigrp_interfaces : "${int.type}${int.id}" => {
+    for proc_vrf in distinct([for int in try(local.eigrp_interfaces_by_device[device.name], []) : "${int.eigrp_instance_name}/${int.vrf}" if int.eigrp_instance_name != null]) :
+    proc_vrf => { for int in try(local.eigrp_interfaces_by_device[device.name], []) : "${int.type}${int.id}" => {
       address_families = length(int.eigrp_address_families) > 0 ? { for af in int.eigrp_address_families : local.eigrp_address_family_names_map[af.address_family] => {
         admin_state              = try(af.shutdown, null) == null ? null : (try(af.shutdown) ? "disabled" : "enabled")
         hello_interval           = try(af.hello_interval, null)
@@ -105,12 +106,13 @@ locals {
           distance  = try(sa.distance, null)
         } } : null
       } } : null
-    } if int.device == device.name && int.eigrp_instance_name == split("/", proc_vrf)[0] && int.vrf == split("/", proc_vrf)[1] }
+    } if int.eigrp_instance_name == split("/", proc_vrf)[0] && int.vrf == split("/", proc_vrf)[1] }
   } }
+  eigrp_devices = { for device in local.devices : device.name => device.name if try(local.device_config[device.name].feature.eigrp, false) }
 }
 
 resource "nxos_eigrp" "eigrp" {
-  for_each = { for device in local.devices : device.name => device if try(local.device_config[device.name].feature.eigrp, false) }
+  for_each = local.eigrp_devices
   device   = each.key
 
   instances = length(try(local.device_config[each.key].routing.eigrp_processes, [])) > 0 ? { for proc in try(local.device_config[each.key].routing.eigrp_processes, []) : proc.name => {

@@ -59,12 +59,13 @@ locals {
       ]),
     )
   ])
+  vrrp_devices = { for device in local.devices : device.name => device.name
+  if length(local.vrrp_interfaces_map[device.name]) > 0 }
 }
 
 resource "nxos_vrrp" "vrrp" {
-  for_each = { for device in local.devices : device.name => device
-  if length(local.vrrp_interfaces_map[device.name]) > 0 }
-  device = each.key
+  for_each = local.vrrp_devices
+  device   = each.key
 
   interfaces = local.vrrp_interfaces_map[each.key]
 

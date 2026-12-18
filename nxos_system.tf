@@ -409,10 +409,7 @@ locals {
   ])
 
   mpls_interfaces_by_device = { for entry in local.mpls_interfaces : entry.device => entry... }
-}
-
-resource "nxos_system" "system" {
-  for_each = { for device in local.devices : device.name => device
+  system_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].system.hostname, null) != null ||
     try(local.device_config[device.name].system.mtu, null) != null ||
     try(local.device_config[device.name].system.ethernet, null) != null ||
@@ -494,7 +491,11 @@ resource "nxos_system" "system" {
     try(local.device_config[device.name].system.l2rib, null) != null ||
     try(local.device_config[device.name].system.ngoam, null) != null ||
   length(try(local.mpls_interfaces_by_device[device.name], [])) > 0 }
-  device = each.key
+}
+
+resource "nxos_system" "system" {
+  for_each = local.system_devices
+  device   = each.key
 
   # topSystem attributes
   name = try(local.device_config[each.key].system.hostname, null)

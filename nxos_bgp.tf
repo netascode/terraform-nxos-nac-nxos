@@ -57,11 +57,12 @@ locals {
       if try(nei.interface_type, null) != null
     ]
   } }
+  bgp_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].routing.bgp.asn, null) != null }
 }
 
 resource "nxos_bgp" "bgp" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].routing.bgp.asn, null) != null }
+  for_each    = local.bgp_devices
   device      = each.key
   admin_state = try(local.device_config[each.key].routing.bgp.shutdown, null) == null ? null : (try(local.device_config[each.key].routing.bgp.shutdown) ? "disabled" : "enabled")
 

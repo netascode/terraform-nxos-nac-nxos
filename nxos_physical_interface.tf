@@ -123,12 +123,13 @@ locals {
       }
     ]
   ])
+  physical_interface_devices = { for device in local.devices : device.name => device.name
+  if length(try(local.device_config[device.name].interfaces.ethernets, [])) > 0 }
 }
 
 resource "nxos_physical_interface" "physical_interface" {
-  for_each = { for device in local.devices : device.name => device
-  if length(try(local.device_config[device.name].interfaces.ethernets, [])) > 0 }
-  device = each.key
+  for_each = local.physical_interface_devices
+  device   = each.key
   physical_interfaces = length(try(local.device_config[each.key].interfaces.ethernets, [])) > 0 ? { for int in try(local.device_config[each.key].interfaces.ethernets, []) : "eth${int.id}" => {
     fec_mode                           = try(int.fec, null)
     access_vlan                        = try(int.channel_group, null) != null ? null : (!try(int.switchport.enabled, local.default_switchport_enabled[each.key]) ? "unknown" : try(int.switchport.access_vlan, null) != null ? "vlan-${int.switchport.access_vlan}" : null)

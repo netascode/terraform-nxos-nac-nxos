@@ -1,7 +1,11 @@
-resource "nxos_management_interface" "management_interface" {
-  for_each = { for device in local.devices : device.name => device
+locals {
+  management_interface_devices = { for device in local.devices : device.name => device.name
   if length(try(local.device_config[device.name].interfaces.management, [])) > 0 }
-  device = each.key
+}
+
+resource "nxos_management_interface" "management_interface" {
+  for_each = local.management_interface_devices
+  device   = each.key
   management_interfaces = { for int in try(local.device_config[each.key].interfaces.management, []) : "mgmt${int.id}" => {
     admin_state      = try(int.shutdown, null) == null ? null : (try(int.shutdown) ? "down" : "up")
     description      = try(int.description, null)

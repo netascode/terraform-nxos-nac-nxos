@@ -225,12 +225,13 @@ locals {
       } },
     )
   }
+  subinterface_devices = { for device in local.devices : device.name => device.name
+    if length(try(flatten([for int in try(local.device_config[device.name].interfaces.ethernets, []) : try(int.subinterfaces, [])]), [])) > 0 ||
+  length(try(flatten([for int in try(local.device_config[device.name].interfaces.port_channels, []) : try(int.subinterfaces, [])]), [])) > 0 }
 }
 
 resource "nxos_subinterface" "subinterface" {
-  for_each = { for device in local.devices : device.name => device
-    if length(try(flatten([for int in try(local.device_config[device.name].interfaces.ethernets, []) : try(int.subinterfaces, [])]), [])) > 0 ||
-  length(try(flatten([for int in try(local.device_config[device.name].interfaces.port_channels, []) : try(int.subinterfaces, [])]), [])) > 0 }
+  for_each      = local.subinterface_devices
   device        = each.key
   subinterfaces = length(local.subinterfaces_map[each.key]) > 0 ? local.subinterfaces_map[each.key] : null
 

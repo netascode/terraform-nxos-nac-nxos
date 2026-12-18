@@ -87,22 +87,24 @@ locals {
       interfaces = length(try(local.icmpv4_interfaces_map[device.name][entry.vrf], {})) > 0 ? local.icmpv4_interfaces_map[device.name][entry.vrf] : null
     } if entry.device == device.name }
   }
+  icmpv4_interfaces_by_device = { for int in local.icmpv4_interfaces : int.device => int... }
   icmpv4_interfaces_map = { for device in local.devices : device.name => {
-    for vrf in distinct([for int in local.icmpv4_interfaces : int.vrf if int.device == device.name]) : vrf =>
-    { for int in local.icmpv4_interfaces : int.id => {
+    for vrf in distinct([for int in try(local.icmpv4_interfaces_by_device[device.name], []) : int.vrf]) : vrf =>
+    { for int in try(local.icmpv4_interfaces_by_device[device.name], []) : int.id => {
       # Unset options fall back to the NX-OS defaults (redirects and port-unreachable enabled) because ctrl always sets all three
       control = join(",", sort(compact([
         try(int.ip_port_unreachable, null) != false ? "port-unreachable" : "",
         try(int.ip_redirects, null) != false && !int.is_svi_with_vpc ? "redirect" : "",
         try(int.ip_unreachables, false) == true ? "unreachable" : "",
       ])))
-    } if int.device == device.name && int.vrf == vrf }
+    } if int.vrf == vrf }
   } }
+  icmpv4_devices = { for device in local.devices : device.name => device.name
+  if can(local.icmpv4_interfaces_by_device[device.name]) }
 }
 
 resource "nxos_icmpv4" "icmpv4" {
-  for_each = { for device in local.devices : device.name => device
-  if length([for int in local.icmpv4_interfaces : int if int.device == device.name]) > 0 }
+  for_each             = local.icmpv4_devices
   device               = each.key
   admin_state          = null
   instance_admin_state = null

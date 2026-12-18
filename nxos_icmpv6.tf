@@ -66,15 +66,17 @@ locals {
       ]),
     )
   ])
-}
-
-resource "nxos_icmpv6" "icmpv6" {
-  for_each = { for device in local.devices : device.name => device
+  icmpv6_interfaces_devices = toset([for int in local.icmpv6_interfaces : int.device])
+  icmpv6_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].system.ipv6_adjacency_stale_timer, null) != null ||
     try(local.device_config[device.name].system.ipv6_adjacency_stale_timer_icmp, null) != null ||
     try(local.device_config[device.name].system.ipv6_redirect_syslog, null) != null ||
     try(local.device_config[device.name].system.ipv6_redirect_syslog_interval, null) != null ||
-  length([for int in local.icmpv6_interfaces : int if int.device == device.name]) > 0 }
+  contains(local.icmpv6_interfaces_devices, device.name) }
+}
+
+resource "nxos_icmpv6" "icmpv6" {
+  for_each             = local.icmpv6_devices
   device               = each.key
   admin_state          = null
   instance_admin_state = null

@@ -1,10 +1,11 @@
 locals {
   segment_routing = { for device in local.devices : device.name => try(local.device_config[device.name].routing.segment_routing, {}) }
+  segment_routing_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].routing.segment_routing, null) != null }
 }
 
 resource "nxos_segment_routing" "segment_routing" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].routing.segment_routing, null) != null }
+  for_each                       = local.segment_routing_devices
   device                         = each.key
   admin_state                    = "enabled"
   instance_admin_state           = try(local.segment_routing[each.key].mpls.shutdown, null) == null ? null : (try(local.segment_routing[each.key].mpls.shutdown) ? "disabled" : "enabled")

@@ -21,11 +21,12 @@ locals {
     tos_value            = try(local.device_config[device.name].vpc.keepalive.tos, null)
     tos_byte_value       = try(local.device_config[device.name].vpc.keepalive.tos_byte, null)
   } }
+  vpc_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].vpc.domain_id, null) != null }
 }
 
 resource "nxos_vpc" "vpc" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].vpc.domain_id, null) != null }
+  for_each                                     = local.vpc_devices
   device                                       = each.key
   admin_state                                  = null
   instance_admin_state                         = null

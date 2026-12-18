@@ -62,13 +62,14 @@ locals {
     { attr = "match_ipv6_options", value = "opt-ipv6" },
     { attr = "match_ipv6_flow_label", value = "flow-lbl-ipv6" },
   ]
-}
-
-resource "nxos_hardware_telemetry" "hardware_telemetry" {
-  for_each = { for device in local.devices : device.name => device
+  hardware_telemetry_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].sflow, null) != null ||
     try(local.device_config[device.name].netflow, null) != null ||
   length(local.netflow_interface_monitors[device.name]) > 0 }
+}
+
+resource "nxos_hardware_telemetry" "hardware_telemetry" {
+  for_each                         = local.hardware_telemetry_devices
   device                           = each.key
   sflow_agent_address              = try(local.device_config[each.key].sflow.agent_ip, null)
   sflow_counter_poll_interval      = try(local.device_config[each.key].sflow.counter_poll_interval, null)

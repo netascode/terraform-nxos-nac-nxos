@@ -151,16 +151,17 @@ locals {
       ]),
     )
   ])
-}
-
-resource "nxos_dhcp" "dhcp" {
-  for_each = { for device in local.devices : device.name => device
+  dhcp_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].dhcp, null) != null ||
     try(local.device_config[device.name].arp.inspection, null) != null ||
     length(local.dhcp_relay_interfaces_map[device.name]) > 0 ||
     length(local.dhcp_snooping_interfaces_map[device.name]) > 0 ||
     length(local.dhcp_dai_interfaces_map[device.name]) > 0 ||
   length(local.dhcp_ip_source_guard_interfaces_map[device.name]) > 0 }
+}
+
+resource "nxos_dhcp" "dhcp" {
+  for_each                                    = local.dhcp_devices
   device                                      = each.key
   admin_state                                 = null
   relay_information_option                    = try(local.device_config[each.key].dhcp.ip_dhcp_relay.information_option, null)

@@ -31,10 +31,7 @@ locals {
       }
     ]...)
   }
-}
-
-resource "nxos_access_list" "access_list" {
-  for_each = { for device in local.devices : device.name => device
+  access_list_devices = { for device in local.devices : device.name => device.name
     if length(try(local.device_config[device.name].ip_access_lists, [])) > 0 ||
     length(try(local.device_config[device.name].ipv6_access_lists, [])) > 0 ||
     length(try(local.device_config[device.name].object_group.ip_addresses, [])) > 0 ||
@@ -42,7 +39,11 @@ resource "nxos_access_list" "access_list" {
     length(try(local.device_config[device.name].object_group.ip_ports, [])) > 0 ||
     try(local.device_config[device.name].system.line_vty_access_class_in, null) != null ||
   try(local.device_config[device.name].system.line_vty_access_class_out, null) != null }
-  device = each.key
+}
+
+resource "nxos_access_list" "access_list" {
+  for_each = local.access_list_devices
+  device   = each.key
   access_lists = length(try(local.device_config[each.key].ip_access_lists, [])) > 0 ? { for acl in try(local.device_config[each.key].ip_access_lists, []) : acl.name => {
     fragments          = try(acl.fragments, null)
     ignore_routable    = try(acl.ignore_routable, null)

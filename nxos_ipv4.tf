@@ -177,10 +177,8 @@ locals {
   ip_interfaces_by_device_vrf = {
     for entry in local.ip_interfaces : "${entry.device}/${entry.vrf}" => entry...
   }
-}
-
-resource "nxos_ipv4" "ipv4" {
-  for_each = { for device in local.devices : device.name => device
+  ip_interfaces_devices = toset([for int in local.ip_interfaces : int.device])
+  ipv4_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].system.ip_routing, null) != null ||
     try(local.device_config[device.name].system.ip_access_list_match_local_traffic, null) != null ||
     try(local.device_config[device.name].system.hardware_ecmp_hash_offset_concatenation, null) != null ||
@@ -194,8 +192,12 @@ resource "nxos_ipv4" "ipv4" {
     length(try(local.device_config[device.name].vrfs, [])) > 0 ||
     length(try(local.device_config[device.name].routing.ip_routes, [])) > 0 ||
     length(try(local.device_config[device.name].routing.ip_route_static_bfds, [])) > 0 ||
-  length([for int in local.ip_interfaces : int if int.device == device.name]) > 0 }
-  device = each.key
+  contains(local.ip_interfaces_devices, device.name) }
+}
+
+resource "nxos_ipv4" "ipv4" {
+  for_each = local.ipv4_devices
+  device   = each.key
 
   instance_admin_state                    = try(local.device_config[each.key].system.ip_routing, null) != null ? (try(local.device_config[each.key].system.ip_routing) ? "enabled" : "disabled") : null
   access_list_match_local                 = try(local.device_config[each.key].system.ip_access_list_match_local_traffic, null) != null ? (try(local.device_config[each.key].system.ip_access_list_match_local_traffic) ? "enabled" : "disabled") : null

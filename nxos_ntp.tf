@@ -3,11 +3,12 @@ locals {
     { for server in try(local.device_config[device.name].ntp.servers, []) : server.ip => merge(server, { type = "server" }) },
     { for peer in try(local.device_config[device.name].ntp.peers, []) : peer.ip => merge(peer, { type = "peer" }) }
   ) }
+  ntp_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].ntp, null) != null }
 }
 
 resource "nxos_ntp" "ntp" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].ntp, null) != null }
+  for_each                = local.ntp_devices
   device                  = each.key
   admin_state             = null
   allow_control           = try(local.device_config[each.key].ntp.allow_control, null) == null ? null : (try(local.device_config[each.key].ntp.allow_control) ? "enabled" : "disabled")

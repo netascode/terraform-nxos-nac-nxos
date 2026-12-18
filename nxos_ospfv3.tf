@@ -1,6 +1,7 @@
 locals {
+  ospfv3_interfaces_by_device = { for int in local.ospfv3_interfaces : int.device => int... }
   ospfv3_interfaces_map = { for device in local.devices : device.name =>
-    { for int in local.ospfv3_interfaces : "${int.type}${int.id}" => {
+    { for int in try(local.ospfv3_interfaces_by_device[device.name], []) : "${int.type}${int.id}" => {
       advertise_secondaries = int.ospfv3_advertise_secondaries
       area                  = int.ospfv3_area == null ? null : can(tonumber(int.ospfv3_area)) ? format("%d.%d.%d.%d", floor(tonumber(int.ospfv3_area) / 16777216) % 256, floor(tonumber(int.ospfv3_area) / 65536) % 256, floor(tonumber(int.ospfv3_area) / 256) % 256, tonumber(int.ospfv3_area) % 256) : tostring(int.ospfv3_area)
       bfd_control           = int.ospfv3_bfd
@@ -16,7 +17,7 @@ locals {
       mtu_ignore            = int.ospfv3_mtu_ignore
       retransmit_interval   = int.ospfv3_retransmit_interval
       transmit_delay        = int.ospfv3_transmit_delay
-    } if int.device == device.name && int.ospfv3_process != null }
+    } if int.ospfv3_process != null }
   }
   ospfv3_interfaces = concat(local.interfaces_ethernets, local.interfaces_loopbacks, local.interfaces_vlans, local.interfaces_port_channels, local.interfaces_subinterfaces)
   ospfv3_address_family_map = {

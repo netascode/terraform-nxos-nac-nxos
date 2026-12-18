@@ -33,6 +33,10 @@ locals {
   devices       = try(local.nxos.devices, [])
   device_config = { for device in local.devices : device.name => try(device.configuration, {}) }
 
+  # Each resource iterates over a local map of the devices it applies to (`<resource>_devices`, device name to device
+  # name), defined next to it, rather than over a for expression in for_each: Terraform evaluates a resource's for_each
+  # expression again for every instance, a local only once.
+
   # Switchport state of ethernet and port-channel interfaces without switchport.enabled, following system.ethernet.default_switchport
   default_switchport_enabled = { for device in local.devices : device.name => try(local.device_config[device.name].system.ethernet.default_switchport, "layer2") != "layer3" }
 
@@ -457,8 +461,12 @@ resource "nxos_cli" "cli_9" {
   ]
 }
 
+locals {
+  save_config_devices = { for device in local.devices : device.name => device.name if var.save_config }
+}
+
 resource "nxos_save_config" "save_config" {
-  for_each = { for device in local.devices : device.name => device if var.save_config }
+  for_each = local.save_config_devices
   device   = each.key
   depends_on = [
     nxos_cli.cli_9

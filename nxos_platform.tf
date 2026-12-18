@@ -79,10 +79,7 @@ locals {
     "header-inner-l3" = "inner-header-l3"
     "header-inner-l4" = "inner-header-l4"
   }
-}
-
-resource "nxos_platform" "platform" {
-  for_each = { for device in local.devices : device.name => device
+  platform_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].system.hardware_profile, null) != null ||
     try(local.device_config[device.name].system.port_channel, null) != null ||
     try(local.device_config[device.name].system.switch_mode, null) != null ||
@@ -97,7 +94,11 @@ resource "nxos_platform" "platform" {
     length(try(local.device_config[device.name].system.udfs, [])) > 0 ||
     try(local.device_config[device.name].qos.priority_flow_control, null) != null ||
   try(local.device_config[device.name].system.routing, null) != null }
-  device = each.key
+}
+
+resource "nxos_platform" "platform" {
+  for_each = local.platform_devices
+  device   = each.key
 
   # platformEntity attributes
   access_list_match_inner_header            = try(local.device_config[each.key].system.hardware_profile.access_list_match_inner_header, null) == null ? null : (try(local.device_config[each.key].system.hardware_profile.access_list_match_inner_header) ? "enable" : "disable")

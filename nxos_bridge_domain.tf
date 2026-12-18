@@ -3,13 +3,14 @@ locals {
     "ce"         = "CE"
     "fabricpath" = "FabricPath"
   }
-}
-
-resource "nxos_bridge_domain" "bridge_domain" {
-  for_each = { for device in local.devices : device.name => device
+  bridge_domain_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].system.interface_vlan_autostate, null) != null ||
     length(try(local.device_config[device.name].vlan.vlans, [])) > 0 ||
   length(try(local.device_config[device.name].vlan.configurations, [])) > 0 }
+}
+
+resource "nxos_bridge_domain" "bridge_domain" {
+  for_each      = local.bridge_domain_devices
   device        = each.key
   svi_autostate = try(local.device_config[each.key].system.interface_vlan_autostate, null) == null ? null : try(local.device_config[each.key].system.interface_vlan_autostate) ? "enable" : "disable"
   bridge_domains = length(try(local.device_config[each.key].vlan.vlans, [])) > 0 ? { for vlan in try(local.device_config[each.key].vlan.vlans, []) : "vlan-${vlan.id}" => {

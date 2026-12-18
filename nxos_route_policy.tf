@@ -60,10 +60,7 @@ locals {
       route_map_name = int.ipv6.policy_route_map
     } if try(int.ipv6.policy_route_map, null) != null
   } }
-}
-
-resource "nxos_route_policy" "route_policy" {
-  for_each = { for device in local.devices : device.name => device
+  route_policy_devices = { for device in local.devices : device.name => device.name
     if length(try(local.device_config[device.name].ip_prefix_lists, [])) > 0 ||
     length(try(local.device_config[device.name].ipv6_prefix_lists, [])) > 0 ||
     length(try(local.device_config[device.name].route_maps, [])) > 0 ||
@@ -73,7 +70,11 @@ resource "nxos_route_policy" "route_policy" {
     length(try(local.device_config[device.name].ip_as_path_access_lists, [])) > 0 ||
     length(local.rp_ipv4_policy_interfaces_map[device.name]) > 0 ||
   length(local.rp_ipv6_policy_interfaces_map[device.name]) > 0 }
-  device = each.key
+}
+
+resource "nxos_route_policy" "route_policy" {
+  for_each = local.route_policy_devices
+  device   = each.key
 
   ipv4_prefix_lists = length(try(local.device_config[each.key].ip_prefix_lists, [])) > 0 ? { for pl in try(local.device_config[each.key].ip_prefix_lists, []) : pl.name => {
     description = try(pl.description, null)

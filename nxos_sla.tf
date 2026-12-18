@@ -5,12 +5,13 @@ locals {
     "none"          = "None"
     "overThreshold" = "OverThreshold"
   }
+  sla_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].ip_sla, null) != null }
 }
 
 resource "nxos_sla" "sla" {
-  for_each = { for device in local.devices : device.name => device
-  if try(local.device_config[device.name].ip_sla, null) != null }
-  device = each.key
+  for_each = local.sla_devices
+  device   = each.key
 
   sender_logging_traps          = try(local.device_config[each.key].ip_sla.logging_traps, null)
   responder_admin_state         = try(local.device_config[each.key].ip_sla.responder.enable, null)

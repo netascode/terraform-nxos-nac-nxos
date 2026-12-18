@@ -1,9 +1,10 @@
 locals {
   ospf_interfaces = concat(local.interfaces_ethernets, local.interfaces_loopbacks, local.interfaces_vlans, local.interfaces_port_channels, local.interfaces_subinterfaces)
 
+  ospf_interfaces_by_device = { for int in local.ospf_interfaces : int.device => int... }
   ospf_interfaces_map = { for device in local.devices : device.name => {
-    for proc_vrf in distinct([for int in local.ospf_interfaces : "${int.ospf_process_name}/${int.vrf}" if int.device == device.name && int.ospf_process_name != null]) :
-    proc_vrf => { for int in local.ospf_interfaces : "${int.type}${int.id}" => {
+    for proc_vrf in distinct([for int in try(local.ospf_interfaces_by_device[device.name], []) : "${int.ospf_process_name}/${int.vrf}" if int.ospf_process_name != null]) :
+    proc_vrf => { for int in try(local.ospf_interfaces_by_device[device.name], []) : "${int.type}${int.id}" => {
       advertise_secondaries = int.ospf_advertise_secondaries
       area                  = int.ospf_area == null ? null : can(tonumber(int.ospf_area)) ? format("%d.%d.%d.%d", floor(tonumber(int.ospf_area) / 16777216) % 256, floor(tonumber(int.ospf_area) / 65536) % 256, floor(tonumber(int.ospf_area) / 256) % 256, tonumber(int.ospf_area) % 256) : tostring(int.ospf_area)
       bfd                   = int.ospf_bfd
@@ -30,7 +31,7 @@ locals {
       authentication_md5_key             = int.ospf_authentication_md5_key
       authentication_md5_key_secure_mode = int.ospf_authentication_md5_key_secure_mode
       authentication_type                = int.ospf_authentication_type
-    } if int.device == device.name && int.ospf_process_name == split("/", proc_vrf)[0] && int.vrf == split("/", proc_vrf)[1] }
+    } if int.ospf_process_name == split("/", proc_vrf)[0] && int.vrf == split("/", proc_vrf)[1] }
   } }
 }
 

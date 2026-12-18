@@ -3,13 +3,14 @@ locals {
     for int in try(local.device_config[device.name].interfaces.ethernets, []) : true
     if try(int.macsec_keychain, null) != null || try(int.macsec_policy, null) != null || try(int.macsec_fallback_keychain, null) != null
   ] }
-}
-
-resource "nxos_macsec" "macsec" {
-  for_each = { for device in local.devices : device.name => device
+  macsec_devices = { for device in local.devices : device.name => device.name
     if try(local.device_config[device.name].macsec.shutdown, null) != null ||
     length(try(local.device_config[device.name].macsec.policies, [])) > 0 ||
   length(try(local.macsec_interfaces_map[device.name], [])) > 0 }
+}
+
+resource "nxos_macsec" "macsec" {
+  for_each = local.macsec_devices
   device   = each.key
   shutdown = try(local.device_config[each.key].macsec.shutdown, null)
   policies = length(try(local.device_config[each.key].macsec.policies, [])) > 0 ? { for policy in try(local.device_config[each.key].macsec.policies, []) : policy.name => {

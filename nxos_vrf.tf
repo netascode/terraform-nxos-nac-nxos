@@ -172,12 +172,13 @@ locals {
       } } : null
     } }
   }
+  vrf_devices = { for device in local.devices : device.name => device.name
+  if length(try(local.device_config[device.name].vrfs, [])) > 0 }
 }
 
 resource "nxos_vrf" "vrf" {
-  for_each = { for device in local.devices : device.name => device
-  if length(try(local.device_config[device.name].vrfs, [])) > 0 }
-  device = each.key
+  for_each = local.vrf_devices
+  device   = each.key
 
   vrfs = length(local.vrf_vrfs_map[each.key]) > 0 ? local.vrf_vrfs_map[each.key] : null
 

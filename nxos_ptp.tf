@@ -56,12 +56,14 @@ locals {
       } if try(int.ptp, null) != null],
     )
   ])
+  ptp_interfaces_devices = toset([for int in local.ptp_interfaces : int.device])
+  ptp_devices = { for device in local.devices : device.name => device.name
+    if try(local.device_config[device.name].ptp, null) != null ||
+  contains(local.ptp_interfaces_devices, device.name) }
 }
 
 resource "nxos_ptp" "ptp" {
-  for_each = { for device in local.devices : device.name => device
-    if try(local.device_config[device.name].ptp, null) != null ||
-  length([for int in local.ptp_interfaces : int if int.device == device.name]) > 0 }
+  for_each                             = local.ptp_devices
   device                               = each.key
   acl_redirect                         = try(local.device_config[each.key].ptp.acl_redirect, null) == null ? null : (try(local.device_config[each.key].ptp.acl_redirect) ? "enabled" : "disabled")
   clock_identity                       = try(local.device_config[each.key].ptp.clock_identity, null)
