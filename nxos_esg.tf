@@ -53,6 +53,8 @@ locals {
     { for vrf in try(local.device_config[device.name].vrfs, []) : vrf.name => {
       default_action        = try(vrf.security_enforce_default, null)
       policy_classifier_tag = try(vrf.security_enforce_tag, null)
+      # CLI `security enforce tag <tag> default <action>` sets securityMode, pcTag and defaultAction together.
+      security_mode = try(vrf.security_enforce_tag, null) != null || try(vrf.security_enforce_default, null) != null ? "enforced" : null
       contracts = length(try(vrf.security_contracts, [])) > 0 ? { for contract in try(vrf.security_contracts, []) : "${contract.source};${contract.destination};${contract.policy}" => {
         direction = try(contract.unidir, null) == null ? null : (try(contract.unidir) ? "uni-dir" : "bi-dir")
       } } : null

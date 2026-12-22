@@ -1,0 +1,1 @@
+- Fix VRF `security_enforce_tag` and `security_enforce_default` not enabling security enforcement: the VRF now gets `security enforce tag <tag> default <action>`, so security contracts take effect (previously the VRF stayed in `no security enforce` mode); `security_enforce_tag` now accepts 16-65535, as NX-OS rejects 0 and the reserved tags 1-15
