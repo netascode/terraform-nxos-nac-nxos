@@ -3818,7 +3818,7 @@ vrfs:
   icmp_errors_source_interface_type: any(enum('ethernet', 'loopback', 'mgmt', 'port-channel', 'vlan', 'vni'), regex("^.*[\$\%]\{.*$"), required=False)
   icmp_errors_source_interface_id: any(str(), int(min=0), required=False)
   address_families: list(include('vrfs_address_families'), required=False, primary_key='address_family')
-  security_enforce_tag: any(int(min=0, max=65535), regex("^.*[\$\%]\{.*$"), required=False)
+  security_enforce_tag: any(int(min=16, max=65535), regex("^.*[\$\%]\{.*$"), required=False)
   security_enforce_default: any(enum('deny', 'permit'), regex("^.*[\$\%]\{.*$"), required=False)
   security_contracts: list(include('vrfs_security_contracts'), required=False, primary_key='source,destination,policy')
 
