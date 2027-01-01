@@ -2700,7 +2700,7 @@ routing_bgp:
   disable_policy_batching: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   disable_policy_batching_nexthop: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   disable_policy_batching_ipv4_prefix_list: str(required=False, ref='ip_prefix_list')
-  disable_policy_batching_ipv6_prefix_list: str(required=False, ref='ip_prefix_list')
+  disable_policy_batching_ipv6_prefix_list: str(required=False, ref='ipv6_prefix_list')
   fabric_soo: str(required=False)
   flush_routes: any(bool(), regex("^.*[\$\%]\{.*$"), required=False)
   isolate: any(enum('enabled', 'disabled', 'include-local', 'custom'), regex("^.*[\$\%]\{.*$"), required=False)
@@ -3003,8 +3003,8 @@ routing_bgp_vrfs_neighbors_address_families:
   maximum_prefix: include('routing_bgp_maximum_prefix', required=False)
   route_map_in: str(required=False, ref='route_map')
   route_map_out: str(required=False, ref='route_map')
-  prefix_list_in: str(required=False, ref='ip_prefix_list')
-  prefix_list_out: str(required=False, ref='ip_prefix_list')
+  prefix_list_in: str(required=False)
+  prefix_list_out: str(required=False)
   inherit_peer_policies: list(include('routing_bgp_inherit_peer_policies'), required=False, primary_key='name')
 
 routing_bgp_vrfs_address_families:
