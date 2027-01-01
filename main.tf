@@ -330,6 +330,7 @@ resource "nxos_cli" "cli_0" {
     nxos_network_qos.network_qos,
     nxos_ntp.ntp,
     nxos_nvo.evpn_multihoming,
+    nxos_nvo.evpn_multisite_border_gateway,
     nxos_nvo.nvo,
     nxos_ospf.ospf,
     nxos_ospfv3.ospfv3,

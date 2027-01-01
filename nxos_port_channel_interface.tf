@@ -210,6 +210,7 @@ resource "nxos_port_channel_interface" "port_channel_interface" {
     nxos_feature.feature,
     nxos_keychain.keychain,
     nxos_nvo.evpn_multihoming,
+    nxos_nvo.evpn_multisite_border_gateway,
     nxos_physical_interface.physical_interface,
     nxos_vrf.vrf,
   ]
@@ -261,6 +262,7 @@ resource "nxos_port_channel_interface" "ethernet_segment" {
   depends_on = [
     nxos_cli.cli_pre_9,
     nxos_nvo.evpn_multihoming,
+    nxos_nvo.evpn_multisite_border_gateway,
     nxos_port_channel_interface.port_channel_interface,
     nxos_vpc.vpc,
   ]

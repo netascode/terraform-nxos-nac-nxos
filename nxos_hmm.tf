@@ -19,7 +19,7 @@ resource "nxos_hmm" "hmm" {
   device                           = each.key
   admin_state                      = null
   instance_admin_state             = null
-  anycast_mac                      = try(local.device_config[each.key].fabric_forwarding.anycast_gateway_mac, null)
+  anycast_mac                      = try(local.device_config[each.key].fabric_forwarding.anycast_gateway_mac, null) == null ? null : upper(join(":", regexall("[0-9A-Fa-f]{2}", replace(local.device_config[each.key].fabric_forwarding.anycast_gateway_mac, "/[^0-9A-Fa-f]/", ""))))
   administrative_distance          = try(local.device_config[each.key].fabric_forwarding.distance, null)
   limit_vlan_mac                   = try(local.device_config[each.key].fabric_forwarding.limit_vlan_mac, null)
   selective_host_probe             = try(local.device_config[each.key].fabric_forwarding.selective_host_probe, null) == null ? null : (try(local.device_config[each.key].fabric_forwarding.selective_host_probe) ? "yes" : "no")

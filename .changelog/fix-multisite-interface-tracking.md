@@ -1,0 +1,1 @@
+- Fix `evpn_multisite_dci_tracking` and `evpn_multisite_fabric_tracking` on Ethernet, port-channel and SVI interfaces together with `evpn.multisite_border_gateway`, which NX-OS rejected because the border gateway was configured after the interfaces
