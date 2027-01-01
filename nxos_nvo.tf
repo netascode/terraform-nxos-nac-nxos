@@ -85,6 +85,7 @@ resource "nxos_nvo" "nvo" {
     nxos_evpn.evpn,
     nxos_feature.feature,
     nxos_loopback_interface.loopback_interface,
+    nxos_nvo.evpn_multisite_border_gateway,
   ]
 }
 
@@ -107,6 +108,28 @@ resource "nxos_nvo" "evpn_multihoming" {
   evpn_multihoming_ead_evi_route         = try(local.device_config[each.key].evpn.multihoming.ead_evi_route, null)
   evpn_multihoming_delay_restore_time    = try(local.device_config[each.key].evpn.multihoming.ethernet_segment_delay_restore_time, null)
   evpn_multihoming_frr_anycast_source_ip = try(local.device_config[each.key].evpn.multihoming.frr_anycast_source_ip, null)
+
+  depends_on = [
+    nxos_cli.cli_pre_9,
+    nxos_feature.feature,
+  ]
+}
+
+locals {
+  evpn_multisite_border_gateway_devices = { for device in local.devices : device.name => device.name
+  if try(local.device_config[device.name].evpn.multisite_border_gateway.site_id, null) != null }
+}
+
+# The multi-site border gateway must be enabled before interfaces use DCI or fabric tracking, while the main instance depends on the interfaces.
+# The main instance keeps all border gateway attributes, as moving them here would make it delete the border gateway when upgrading existing deployments.
+# The delete deletion policy only deletes the border gateway. The reset deletion policy fails for a border gateway that already existed, as NX-OS rejects resetting the site ID.
+resource "nxos_nvo" "evpn_multisite_border_gateway" {
+  for_each        = local.evpn_multisite_border_gateway_devices
+  device          = each.key
+  deletion_policy = "delete"
+
+  evpn_multisite_border_gateway_site_id = try(local.device_config[each.key].evpn.multisite_border_gateway.site_id, null)
+  evpn_multisite_border_gateway_state   = "enabled"
 
   depends_on = [
     nxos_cli.cli_pre_9,

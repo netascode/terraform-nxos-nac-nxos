@@ -137,6 +137,7 @@ resource "nxos_svi_interface" "svi_interface" {
     nxos_bridge_domain.bridge_domain,
     nxos_keychain.keychain,
     nxos_nvo.evpn_multihoming,
+    nxos_nvo.evpn_multisite_border_gateway,
     nxos_vrf.vrf,
   ]
 }

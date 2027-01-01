@@ -1,0 +1,1 @@
+- Fix permanent diff for `fabric_forwarding.anycast_gateway_mac` in lower case or in a format other than `XX:XX:XX:XX:XX:XX`

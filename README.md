@@ -131,6 +131,7 @@ No outputs.
 | [nxos_network_qos.network_qos](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/network_qos) | resource |
 | [nxos_ntp.ntp](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/ntp) | resource |
 | [nxos_nvo.evpn_multihoming](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/nvo) | resource |
+| [nxos_nvo.evpn_multisite_border_gateway](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/nvo) | resource |
 | [nxos_nvo.nvo](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/nvo) | resource |
 | [nxos_ospf.ospf](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/ospf) | resource |
 | [nxos_ospfv3.ospfv3](https://registry.terraform.io/providers/CiscoDevNet/nxos/latest/docs/resources/ospfv3) | resource |
